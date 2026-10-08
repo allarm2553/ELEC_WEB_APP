@@ -1097,10 +1097,27 @@
         </div>
 
         <div class="canvas-wrap" style="height:440px;">
-          <canvas id="canvas-bode-full" width="1160" height="440"></canvas>
+          <canvas id="canvas-bode-full" width="1160" height="440" style="cursor:crosshair; touch-action:none; width:100%; height:100%;"></canvas>
         </div>
 
-        <div class="metrics-grid" style="margin-top:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.82rem; color:var(--text-muted); display:flex; align-items:center; gap:0.4rem;">
+            <i class="fa-solid fa-arrow-pointer" style="color:var(--accent-cyan);"></i>
+            สามารถเลื่อนเมาส์ชี้ แตะ หรือลากบนผืนกราฟเพื่อสแกนความถี่และอ่านค่า (1 Hz – 1 MHz)
+          </span>
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <span style="color:var(--text-muted); font-size:0.75rem;">คีย์ลัดจุดความถี่:</span>
+            <div class="pill-group" style="margin-bottom:0;">
+              <button class="pill-btn" id="preset-btn-10" onclick="setBodePresetFreq(10, this)">10 Hz</button>
+              <button class="pill-btn" id="preset-btn-100" onclick="setBodePresetFreq(100, this)">100 Hz</button>
+              <button class="pill-btn active" id="preset-btn-fc" onclick="setBodePresetFreq(1591.5, this)">fc (1.59 kHz)</button>
+              <button class="pill-btn" id="preset-btn-10k" onclick="setBodePresetFreq(10000, this)">10 kHz</button>
+              <button class="pill-btn" id="preset-btn-100k" onclick="setBodePresetFreq(100000, this)">100 kHz</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" style="margin-top:0.75rem;">
           <div class="metric-card">
             <span class="metric-label">ความถี่ที่เลื่อนเมาส์ชี้ (Cursor f)</span>
             <span class="metric-val cyan" id="bode-cursor-f">1.59 kHz</span>
@@ -1114,7 +1131,7 @@
             <span class="metric-val amber" id="bode-cursor-phase">-45.0°</span>
           </div>
           <div class="metric-card">
-            <span class="metric-label">ความชันลดทอน (Roll-Off Slope)</span>
+            <span class="metric-label">สถานะ / โซนการทำงาน (Filter Region)</span>
             <span class="metric-val purple" id="bode-slope-desc">-20 dB/decade</span>
           </div>
         </div>
@@ -1289,6 +1306,7 @@
         drawRlcSchematic();
         drawRlcScope();
       } else if (tabId === 'tab-bode') {
+        updateBodeMetrics();
         drawBodePlot();
       }
     }
@@ -1785,14 +1803,139 @@
     /* ============================================================== */
     /* 6. MODULE 4: BODE PLOT LAB (MAGNITUDE & PHASE)                 */
     /* ============================================================== */
+    function getBodeParams() {
+      const mode = state.bode.mode;
+      if (mode === 'LPF' || mode === 'HPF') {
+        const fc = 1.0 / (2.0 * Math.PI * state.rcRl.r * (state.rcRl.c_nF * 1e-9));
+        return { fc: fc || 1591.5, Q: 1.0 };
+      } else {
+        const L = state.rlc.l_mH * 1e-3;
+        const C = state.rlc.c_nF * 1e-9;
+        const f0 = 1.0 / (2.0 * Math.PI * Math.sqrt(L * C));
+        const Q = (1.0 / state.rlc.r) * Math.sqrt(L / C);
+        return { fc: f0 || 5033.0, Q: Q || 3.16 };
+      }
+    }
+
+    function formatFreq(f) {
+      if (f >= 1e6) {
+        return (f / 1e6).toFixed(2) + ' MHz';
+      } else if (f >= 1e3) {
+        return (f / 1e3).toFixed(2) + ' kHz';
+      } else {
+        return f.toFixed(1) + ' Hz';
+      }
+    }
+
+    function calcBodePoint(f, mode, fc, Q = 3.0) {
+      let av = 1.0;
+      let phase_deg = 0.0;
+
+      if (mode === 'LPF') {
+        const ratio = f / fc;
+        av = 1.0 / Math.sqrt(1.0 + ratio * ratio);
+        phase_deg = -Math.atan(ratio) * (180.0 / Math.PI);
+      } else if (mode === 'HPF') {
+        const ratio = f / fc;
+        av = ratio / Math.sqrt(1.0 + ratio * ratio);
+        phase_deg = (Math.PI / 2.0 - Math.atan(ratio)) * (180.0 / Math.PI);
+      } else if (mode === 'BPF') {
+        const delta = (f / fc) - (fc / f);
+        av = 1.0 / Math.sqrt(1.0 + Math.pow(Q * delta, 2));
+        phase_deg = -Math.atan(Q * delta) * (180.0 / Math.PI);
+      } else if (mode === 'NOTCH') {
+        const delta = (f / fc) - (fc / f);
+        const num = Math.abs(delta);
+        av = num / Math.sqrt(Math.pow(1.0 / Q, 2) + delta * delta);
+        if (Math.abs(delta) < 1e-6) {
+          phase_deg = 0.0;
+        } else {
+          phase_deg = Math.atan(Q * delta) * (180.0 / Math.PI);
+        }
+      }
+
+      const gain_db = 20.0 * Math.log10(Math.max(av, 0.00001));
+      return { av, gain_db, phase_deg };
+    }
+
     function setBodeMode(mode, btn) {
       state.bode.mode = mode;
-      document.querySelectorAll('#tab-bode .pill-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#tab-bode .pill-group .pill-btn').forEach(b => {
+        if (!b.id.startsWith('preset-btn-')) b.classList.remove('active');
+      });
       if (btn) btn.classList.add('active');
 
-      const slope = (mode === 'BPF' || mode === 'NOTCH') ? '±20 dB/dec (2nd-Order)' : '-20 dB/decade';
-      document.getElementById('bode-slope-desc').textContent = slope;
+      const { fc } = getBodeParams();
+      setBodePresetFreq(fc);
+    }
+
+    function setBodePresetFreq(f, btn) {
+      state.bode.cursorFreq = f;
+      document.querySelectorAll('#tab-bode .pill-btn').forEach(b => {
+        if (b.id && b.id.startsWith('preset-btn-')) b.classList.remove('active');
+      });
+      if (btn) {
+        btn.classList.add('active');
+      } else {
+        // Match preset button if close
+        if (Math.abs(f - 10) < 1) document.getElementById('preset-btn-10')?.classList.add('active');
+        else if (Math.abs(f - 100) < 5) document.getElementById('preset-btn-100')?.classList.add('active');
+        else if (Math.abs(f - 1591.5) < 50) document.getElementById('preset-btn-fc')?.classList.add('active');
+        else if (Math.abs(f - 10000) < 500) document.getElementById('preset-btn-10k')?.classList.add('active');
+        else if (Math.abs(f - 100000) < 5000) document.getElementById('preset-btn-100k')?.classList.add('active');
+      }
+
+      updateBodeMetrics();
       drawBodePlot();
+    }
+
+    function updateBodeMetrics() {
+      const f = state.bode.cursorFreq;
+      const mode = state.bode.mode;
+      const { fc, Q } = getBodeParams();
+      const pt = calcBodePoint(f, mode, fc, Q);
+
+      const elF = document.getElementById('bode-cursor-f');
+      const elMag = document.getElementById('bode-cursor-mag');
+      const elPhase = document.getElementById('bode-cursor-phase');
+      const elSlope = document.getElementById('bode-slope-desc');
+
+      if (elF) elF.textContent = formatFreq(f);
+
+      if (elMag) {
+        const valText = (pt.gain_db > -0.01 && pt.gain_db < 0.01 ? '0.00' : pt.gain_db.toFixed(2)) + ' dB';
+        elMag.textContent = valText;
+        if (pt.gain_db >= -3.05) {
+          elMag.className = 'metric-val green';
+        } else if (pt.gain_db >= -20.0) {
+          elMag.className = 'metric-val amber';
+        } else {
+          elMag.className = 'metric-val rose';
+        }
+      }
+
+      if (elPhase) {
+        elPhase.textContent = (pt.phase_deg > 0 ? '+' : '') + pt.phase_deg.toFixed(1) + '°';
+      }
+
+      if (elSlope) {
+        if (mode === 'LPF') {
+          if (f < fc * 0.4) elSlope.textContent = 'Passband (แถบผ่าน ~0 dB)';
+          else if (f > fc * 2.5) elSlope.textContent = 'Stopband (-20 dB/dec)';
+          else elSlope.textContent = 'Cutoff Knee (-3 dB at fc)';
+        } else if (mode === 'HPF') {
+          if (f > fc * 2.5) elSlope.textContent = 'Passband (แถบผ่าน ~0 dB)';
+          else if (f < fc * 0.4) elSlope.textContent = 'Stopband (+20 dB/dec)';
+          else elSlope.textContent = 'Cutoff Knee (-3 dB at fc)';
+        } else if (mode === 'BPF') {
+          if (Math.abs(f - fc) / fc < 0.15) elSlope.textContent = 'Resonance Peak f0 (0 dB)';
+          else if (f < fc) elSlope.textContent = 'Roll-Up Band (+20 dB/dec)';
+          else elSlope.textContent = 'Roll-Off Band (-20 dB/dec)';
+        } else if (mode === 'NOTCH') {
+          if (Math.abs(f - fc) / fc < 0.08) elSlope.textContent = 'Notch Trap Null (จุดดักทิ้ง)';
+          else elSlope.textContent = 'Passband (แถบผ่าน ~0 dB)';
+        }
+      }
     }
 
     function drawBodePlot() {
@@ -1804,73 +1947,109 @@
 
       ctx.fillStyle = '#020610'; ctx.fillRect(0, 0, W, H);
 
-      const plotH = (H - 60) / 2;
       const ox = 70, ex = W - 40;
       const plotW = ex - ox;
 
-      // Decades: 1 Hz to 1 MHz (6 Decades: 10^0 to 10^6)
+      // 6 Decades: 1 Hz to 1 MHz (10^0 to 10^6)
       const minLog = 0, maxLog = 6;
 
-      // 1. Grid & Subdivisions
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'; ctx.lineWidth = 1;
+      // 1. Grid & Subdivisions for Frequency Decades
       for (let d = minLog; d <= maxLog; d++) {
         const x = ox + ((d - minLog) / (maxLog - minLog)) * plotW;
-        ctx.beginPath(); ctx.moveTo(x, 25); ctx.lineTo(x, H - 25); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, H - 24); ctx.stroke();
 
         ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
         const labels = ['1Hz', '10Hz', '100Hz', '1kHz', '10kHz', '100kHz', '1MHz'];
         ctx.fillText(labels[d], x, H - 8);
+
+        // Minor sub-decade lines (2..9)
+        if (d < maxLog) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+          for (let m = 2; m <= 9; m++) {
+            const subLog = d + Math.log10(m);
+            const sx = ox + ((subLog - minLog) / (maxLog - minLog)) * plotW;
+            ctx.beginPath(); ctx.moveTo(sx, 22); ctx.lineTo(sx, H - 24); ctx.stroke();
+          }
+        }
       }
 
-      // Horizontal dividers for Magnitude (+10 to -60 dB)
-      const my0 = 25 + plotH * 0.2; // 0 dB line
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(ox, my0); ctx.lineTo(ex, my0); ctx.stroke();
+      // Horizontal dividers for Magnitude (+0 to -60 dB)
+      // 0 dB is at my0 = 46. Attenuation goes DOWNWARDS (positive y in canvas coordinates).
+      const my0 = 46;
+      const magStepY = 46; // 46px per 20dB
+      const magLevels = [
+        { db: 0, y: my0 },
+        { db: -20, y: my0 + magStepY },
+        { db: -40, y: my0 + magStepY * 2 },
+        { db: -60, y: my0 + magStepY * 3 }
+      ];
 
-      ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
-      ctx.fillText('0 dB', ox - 10, my0 + 4);
-      ctx.fillText('-20 dB', ox - 10, my0 + plotH * 0.35 + 4);
-      ctx.fillText('-40 dB', ox - 10, my0 + plotH * 0.7 + 4);
+      magLevels.forEach((lvl, idx) => {
+        ctx.strokeStyle = (idx === 0) ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = (idx === 0) ? 1.4 : 1;
+        if (idx > 0) ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(ox, lvl.y); ctx.lineTo(ex, lvl.y); ctx.stroke();
+        ctx.setLineDash([]);
 
-      // Phase divider (-90 to +90 deg)
-      const py0 = 35 + plotH + plotH * 0.5; // 0 deg line
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.beginPath();
-      ctx.moveTo(ox, py0); ctx.lineTo(ex, py0); ctx.stroke();
-      ctx.fillText('0°', ox - 10, py0 + 4);
-      ctx.fillText('+45°', ox - 10, py0 - plotH * 0.3 + 4);
-      ctx.fillText('-45°', ox - 10, py0 + plotH * 0.3 + 4);
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+        ctx.fillText(lvl.db + ' dB', ox - 10, lvl.y + 4);
+      });
 
-      // Titles
+      // -3 dB reference line
+      const y3db = my0 + (3.01 / 20.0) * magStepY;
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.22)';
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath(); ctx.moveTo(ox, y3db); ctx.lineTo(ex, y3db); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = 'bold 9px JetBrains Mono'; ctx.fillStyle = 'rgba(244, 63, 94, 0.6)';
+      ctx.fillText('-3 dB', ox - 10, y3db + 3);
+
+      // Phase dividers (-90 to +90 deg)
+      // 0 deg line is at py0 = 330.
+      const py0 = 330;
+      const phaseStepY = 35; // 35px per 45 degrees
+      const phaseLevels = [
+        { deg: '+90°', y: py0 - phaseStepY * 2 },
+        { deg: '+45°', y: py0 - phaseStepY },
+        { deg: '0°', y: py0 },
+        { deg: '-45°', y: py0 + phaseStepY },
+        { deg: '-90°', y: py0 + phaseStepY * 2 }
+      ];
+
+      phaseLevels.forEach(lvl => {
+        const isCenter = lvl.deg === '0°';
+        ctx.strokeStyle = isCenter ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = isCenter ? 1.4 : 1;
+        if (!isCenter) ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(ox, lvl.y); ctx.lineTo(ex, lvl.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+        ctx.fillText(lvl.deg, ox - 10, lvl.y + 4);
+      });
+
+      // Section Titles & Legends
       ctx.font = 'bold 11px Chakra Petch'; ctx.fillStyle = '#06b6d4'; ctx.textAlign = 'left';
       ctx.fillText('MAGNITUDE (ขนาดอัตราขยาย dB)', ox + 15, 20);
       ctx.fillStyle = '#f59e0b';
-      ctx.fillText('PHASE (มุมเฟส θ องศา)', ox + 15, 30 + plotH);
+      ctx.fillText('PHASE (มุมเฟส θ องศา)', ox + 15, 240);
 
       const mode = state.bode.mode;
-      const fc = 1591.5; // 1.59 kHz reference
+      const { fc, Q } = getBodeParams();
 
       // Plot Magnitude Curve (Cyan)
       ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.8; ctx.beginPath();
       for (let px = ox; px <= ex; px++) {
         const logF = minLog + ((px - ox) / plotW) * (maxLog - minLog);
         const f = Math.pow(10, logF);
+        const pt = calcBodePoint(f, mode, fc, Q);
 
-        let av = 1;
-        if (mode === 'LPF') {
-          av = 1 / Math.sqrt(1 + Math.pow(f / fc, 2));
-        } else if (mode === 'HPF') {
-          av = (f / fc) / Math.sqrt(1 + Math.pow(f / fc, 2));
-        } else if (mode === 'BPF') {
-          const delta = (f - fc) / fc;
-          av = 1 / Math.sqrt(1 + Math.pow(3 * delta, 2));
-        } else if (mode === 'NOTCH') {
-          const delta = Math.abs((f - fc) / fc);
-          av = (3 * delta) / Math.sqrt(1 + Math.pow(3 * delta, 2));
-        }
-
-        const gain_db = 20 * Math.log10(Math.max(av, 0.0001));
-        const y = my0 - (gain_db / -60.0) * (plotH * 0.7);
-        if (px === ox) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+        // Map gain_db to canvas y: gain <= 0 moves downwards
+        const y = my0 - (pt.gain_db / 20.0) * magStepY;
+        const clampedY = Math.max(25, Math.min(my0 + magStepY * 3.3, y));
+        if (px === ox) ctx.moveTo(px, clampedY); else ctx.lineTo(px, clampedY);
       }
       ctx.stroke();
 
@@ -1879,30 +2058,132 @@
       for (let px = ox; px <= ex; px++) {
         const logF = minLog + ((px - ox) / plotW) * (maxLog - minLog);
         const f = Math.pow(10, logF);
+        const pt = calcBodePoint(f, mode, fc, Q);
 
-        let phase_deg = 0;
-        if (mode === 'LPF') {
-          phase_deg = -Math.atan(f / fc) * (180 / Math.PI);
-        } else if (mode === 'HPF') {
-          phase_deg = (Math.PI / 2 - Math.atan(f / fc)) * (180 / Math.PI);
-        } else if (mode === 'BPF') {
-          phase_deg = -Math.atan(2 * ((f - fc) / fc)) * (180 / Math.PI);
-        } else if (mode === 'NOTCH') {
-          phase_deg = Math.atan(2 * ((f - fc) / fc)) * (180 / Math.PI);
-        }
-
-        const y = py0 - (phase_deg / 90.0) * (plotH * 0.45);
-        if (px === ox) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+        // Map phase_deg to canvas y: positive phase moves UPwards, negative phase moves DOWNwards
+        const y = py0 - (pt.phase_deg / 45.0) * phaseStepY;
+        const clampedY = Math.max(248, Math.min(416, y));
+        if (px === ox) ctx.moveTo(px, clampedY); else ctx.lineTo(px, clampedY);
       }
       ctx.stroke();
 
-      // Interactive Cursor on fc
-      const cursorLog = Math.log10(state.bode.cursorFreq);
-      const cursorX = ox + ((cursorLog - minLog) / (maxLog - minLog)) * plotW;
+      // Reference Cutoff Marker Line (Green)
+      const fcLog = Math.log10(fc);
+      if (fcLog >= minLog && fcLog <= maxLog) {
+        const fcX = ox + ((fcLog - minLog) / (maxLog - minLog)) * plotW;
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(fcX, 22); ctx.lineTo(fcX, H - 24); ctx.stroke();
+        ctx.setLineDash([]);
 
-      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(cursorX, 25); ctx.lineTo(cursorX, H - 25); ctx.stroke();
+        ctx.font = 'bold 9px JetBrains Mono'; ctx.fillStyle = 'rgba(16, 185, 129, 0.85)';
+        ctx.textAlign = 'center';
+        ctx.fillText('fc: ' + formatFreq(fc), fcX, 36);
+      }
+
+      // Interactive User Cursor Line (Rose)
+      const curF = state.bode.cursorFreq;
+      const curLog = Math.log10(curF);
+      const curNormX = (curLog - minLog) / (maxLog - minLog);
+      const cursorX = ox + Math.max(0, Math.min(1, curNormX)) * plotW;
+
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cursorX, 22); ctx.lineTo(cursorX, H - 24); ctx.stroke();
       ctx.setLineDash([]);
+
+      // Top frequency badge on cursor line
+      const curPoint = calcBodePoint(curF, mode, fc, Q);
+      const fLabel = formatFreq(curF);
+      ctx.font = 'bold 10px JetBrains Mono';
+      const badgeW = ctx.measureText(fLabel).width + 16;
+      let badgeX = cursorX - badgeW / 2;
+      badgeX = Math.max(ox, Math.min(ex - badgeW, badgeX));
+
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath(); ctx.roundRect(badgeX, 10, badgeW, 18, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+      ctx.fillText(fLabel, badgeX + badgeW / 2, 23);
+
+      // Marker Dot on Magnitude curve
+      const curMagY = Math.max(25, Math.min(my0 + magStepY * 3.3, my0 - (curPoint.gain_db / 20.0) * magStepY));
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+      ctx.beginPath(); ctx.arc(cursorX, curMagY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#06b6d4';
+      ctx.beginPath(); ctx.arc(cursorX, curMagY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cursorX, curMagY, 1.8, 0, Math.PI * 2); ctx.fill();
+
+      // Readout tag next to Magnitude dot
+      const magTagText = (curPoint.gain_db > -0.01 && curPoint.gain_db < 0.01 ? '0.00' : curPoint.gain_db.toFixed(1)) + ' dB';
+      const mtagW = ctx.measureText(magTagText).width + 12;
+      let mtagX = cursorX + 10;
+      if (mtagX + mtagW > ex) mtagX = cursorX - mtagW - 10;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(mtagX, curMagY - 9, mtagW, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'center';
+      ctx.fillText(magTagText, mtagX + mtagW / 2, curMagY + 4);
+
+      // Marker Dot on Phase curve
+      const curPhaseY = Math.max(248, Math.min(416, py0 - (curPoint.phase_deg / 45.0) * phaseStepY));
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.beginPath(); ctx.arc(cursorX, curPhaseY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(cursorX, curPhaseY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(cursorX, curPhaseY, 1.8, 0, Math.PI * 2); ctx.fill();
+
+      // Readout tag next to Phase dot
+      const phaseTagText = (curPoint.phase_deg > 0 ? '+' : '') + curPoint.phase_deg.toFixed(1) + '°';
+      const ptagW = ctx.measureText(phaseTagText).width + 12;
+      let ptagX = cursorX + 10;
+      if (ptagX + ptagW > ex) ptagX = cursorX - ptagW - 10;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(ptagX, curPhaseY - 9, ptagW, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'center';
+      ctx.fillText(phaseTagText, ptagX + ptagW / 2, curPhaseY + 4);
+    }
+
+    function initBodeInteractions() {
+      const canvas = document.getElementById('canvas-bode-full');
+      if (!canvas) return;
+
+      function updateFromPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        let clientX = e.clientX;
+        if (e.touches && e.touches.length > 0) {
+          clientX = e.touches[0].clientX;
+        }
+        if (clientX === undefined) return;
+
+        const scaleX = canvas.width / rect.width;
+        const canvasX = (clientX - rect.left) * scaleX;
+        const ox = 70, ex = canvas.width - 40;
+        const plotW = ex - ox;
+
+        const clampedX = Math.max(ox, Math.min(ex, canvasX));
+        const normX = (clampedX - ox) / plotW;
+        const minLog = 0, maxLog = 6;
+        const logF = minLog + normX * (maxLog - minLog);
+        state.bode.cursorFreq = Math.pow(10, logF);
+
+        // Deselect preset pills when manually dragging cursor
+        document.querySelectorAll('#tab-bode .pill-btn').forEach(btn => {
+          if (btn.id && btn.id.startsWith('preset-btn-')) btn.classList.remove('active');
+        });
+
+        updateBodeMetrics();
+        drawBodePlot();
+      }
+
+      canvas.addEventListener('mousemove', updateFromPointer);
+      canvas.addEventListener('mousedown', updateFromPointer);
+      canvas.addEventListener('pointermove', updateFromPointer);
+      canvas.addEventListener('pointerdown', updateFromPointer);
+      canvas.addEventListener('touchmove', updateFromPointer, { passive: true });
+      canvas.addEventListener('touchstart', updateFromPointer, { passive: true });
     }
 
     /* ============================================================== */
@@ -2393,6 +2674,8 @@
       selectFundFilter('LPF');
       updateRcRlSim();
       updateRlcSim();
+      initBodeInteractions();
+      updateBodeMetrics();
       drawBodePlot();
       requestAnimationFrame(animationLoop);
     });
