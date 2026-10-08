@@ -17,6 +17,7 @@ const ROUTE_MAP = [
   { prefix: '/fet_small_signal', dir: 'fet_small_signal', defaultFile: 'index.html' },
   { prefix: '/diode_application', dir: 'diode_application', defaultFile: 'index.html' },
   { prefix: '/opamp', dir: 'opamp', defaultFile: 'index.html' },
+  { prefix: '/power_amp', dir: 'power_amp', defaultFile: 'index.html' },
 
   // Friendly aliases
   { prefix: '/resistor', dir: 'resistor-sheet-app', defaultFile: 'index.html' },
@@ -27,7 +28,9 @@ const ROUTE_MAP = [
   { prefix: '/bjt-ac', dir: 'bjt_small_signal_app', defaultFile: 'index.html' },
   { prefix: '/bjt', dir: 'bjt_app', defaultFile: 'index.html' },
   { prefix: '/fet-ac', dir: 'fet_small_signal', defaultFile: 'index.html' },
-  { prefix: '/fet', dir: 'fet_apps', defaultFile: 'index.html' }
+  { prefix: '/fet', dir: 'fet_apps', defaultFile: 'index.html' },
+  { prefix: '/power-amp', dir: 'power_amp', defaultFile: 'index.html' },
+  { prefix: '/amp-classes', dir: 'power_amp', defaultFile: 'index.html' }
 ];
 
 const MIME_TYPES = {

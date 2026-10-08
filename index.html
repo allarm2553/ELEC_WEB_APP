@@ -768,13 +768,13 @@
     <!-- FILTER & CATEGORIES -->
     <div class="filter-bar">
       <div class="filter-pills">
-        <button class="filter-btn active" onclick="setCategory('all', this)"><i class="fa-solid fa-layer-group"></i> ทั้งหมด (10)</button>
+        <button class="filter-btn active" onclick="setCategory('all', this)"><i class="fa-solid fa-layer-group"></i> ทั้งหมด (11)</button>
         <button class="filter-btn" onclick="setCategory('instruments', this)"><i class="fa-solid fa-gauge-high"></i> เครื่องมือวัด &amp; RLC</button>
         <button class="filter-btn" onclick="setCategory('semiconductors', this)"><i class="fa-solid fa-microchip"></i> สารกึ่งตัวนำ (Diode/BJT/FET)</button>
-        <button class="filter-btn" onclick="setCategory('amplifiers', this)"><i class="fa-solid fa-bolt"></i> วงจรขยายสัญญาณ (AC Small-Signal)</button>
+        <button class="filter-btn" onclick="setCategory('amplifiers', this)"><i class="fa-solid fa-bolt"></i> วงจรขยายสัญญาณ &amp; กำลัง (Power Amp)</button>
         <button class="filter-btn" onclick="setCategory('opamp', this)"><i class="fa-solid fa-wave-square"></i> วงจรแปลงรูปคลื่น &amp; Op-Amp</button>
       </div>
-      <div class="view-count-text" id="view-count-badge">แสดง 10 จาก 10 แอปพลิเคชัน</div>
+      <div class="view-count-text" id="view-count-badge">แสดง 11 จาก 11 แอปพลิเคชัน</div>
     </div>
 
     <!-- APPS GRID -->
@@ -855,6 +855,7 @@
       <a href="bjt_app/"><i class="fa-solid fa-microchip"></i> BJT</a>
       <a href="fet_apps/"><i class="fa-solid fa-plug"></i> FET</a>
       <a href="opamp/"><i class="fa-solid fa-shapes"></i> Op-Amp</a>
+      <a href="power_amp/"><i class="fa-solid fa-bolt-lightning"></i> Power Amp</a>
     </div>
     <p>สื่อการสอนและห้องปฏิบัติการวิศวกรรมอิเล็กทรอนิกส์เสมือนจริง (Interactive Web-Based Electronics Engineering Labs)</p>
     <p style="margin-top:0.35rem;font-size:0.78rem;color:var(--text-dim);">Vanilla JavaScript (ES6+) • HTML5 Canvas Vector Simulator • Web Audio API • Google Apps Script Integration</p>
@@ -1002,6 +1003,20 @@
         gradient: 'linear-gradient(135deg, #06b6d4, #6366f1)',
         desc: 'โครงสร้าง Op-Amp อุดมคติ vs ของจริง, แกลเลอรีผังขาไอซีจริง (741, LM358, TL082, NE5532, OP07, LM324), 6 วงจรขยายพื้นฐาน, Comparator, Schmitt Trigger, Integrator, Scope',
         features: ['Ideal vs Real 741 / LM358', 'Real IC Vector Pinouts', '6 Amplifier Schematics', 'Comparators & Active Filters']
+      },
+      {
+        id: 'power_amp',
+        title: 'แอปการเรียนรู้วงจรขยายกำลัง (Power Amplifier Classes: A, B, AB, C, D)',
+        enTitle: 'Power Amplifier Classes Interactive Lab',
+        category: 'amplifiers',
+        categoryLabel: 'วงจรขยายกำลัง & สัญญาณ',
+        path: 'power_amp/',
+        directFile: 'power_amp/index.html',
+        port: '3010',
+        icon: 'fa-solid fa-bolt-lightning',
+        gradient: 'linear-gradient(135deg, #f97316, #f59e0b)',
+        desc: 'การจำแนกคลาส A, B, AB, C, D ผ่านมุมนำกระแส (θ), จุด Q-Point, โหลดไลน์, ปัญหาความเพี้ยน Crossover, ไดโอดไบแอสพุช-พูล, LC Flywheel Effect, Class D PWM สวิตชิ่ง, และระบบฟังเสียงจริงผ่าน Web Audio API',
+        features: ['Classes A, B, AB, C, D', 'Conduction Angle θ Wheel', 'Crossover Distortion Scope', 'Web Audio Tone Synthesizer']
       }
     ];
 

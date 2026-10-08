@@ -1,0 +1,25 @@
+{
+  "name": "power-amp-learning-app",
+  "version": "1.0.0",
+  "description": "Power Amplifier Classes (Class A, B, AB, C, D) Interactive Learning Lab with Vector Schematics, Web Audio, Dual Oscilloscope & Google Sheets Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "power-amplifier",
+    "amplifier-classes",
+    "class-a",
+    "class-b",
+    "class-ab",
+    "class-c",
+    "class-d",
+    "push-pull",
+    "crossover-distortion",
+    "pwm",
+    "electronics",
+    "simulator"
+  ],
+  "author": "Antigravity & allarm2553",
+  "license": "MIT"
+}
