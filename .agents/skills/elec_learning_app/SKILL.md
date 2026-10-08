@@ -30,7 +30,8 @@ d:\ELEC_WEB_APP\
 ├── fet_small_signal/           # 🌊 8. FET Small-Signal AC Models (Port 3005 | /fet-ac/)
 ├── diode_application/          # ✂️ 9. Diode Applications (Port 3008 | /diode-app/)
 ├── opamp/                      # 🎛️ 10. Op-Amp Interactive Lab (Port 3009 | /opamp/)
-└── power_amp/                  # ⚡ 11. Power Amplifier Classes Lab (Port 3010 | /power-amp/)
+├── power_amp/                  # ⚡ 11. Power Amplifier Classes Lab (Port 3010 | /power-amp/)
+└── passive_filter/             # 📉 12. Passive Filter Circuits Lab (Port 3011 | /passive-filter/)
 ```
 
 ---
@@ -51,6 +52,7 @@ d:\ELEC_WEB_APP\
 | **9** | **Diode Applications** | `diode_application` | [`/diode-app/`](http://localhost:8080/diode-app/) | `3008` | แปรรูปคลื่น & ไอซี |
 | **10** | **Op-Amp Interactive Lab** | `opamp` | [`/opamp/`](http://localhost:8080/opamp/) | `3009` | แปรรูปคลื่น & ไอซี |
 | **11** | **Power Amplifier Classes Lab** | `power_amp` | [`/power-amp/`](http://localhost:8080/power-amp/) | `3010` | วงจรขยายกำลัง |
+| **12** | **Passive Filter Circuits Lab** | `passive_filter` | [`/passive-filter/`](http://localhost:8080/passive-filter/) | `3011` | วงจรกรองความถี่ & RLC |
 
 ---
 

@@ -18,6 +18,7 @@ const ROUTE_MAP = [
   { prefix: '/diode_application', dir: 'diode_application', defaultFile: 'index.html' },
   { prefix: '/opamp', dir: 'opamp', defaultFile: 'index.html' },
   { prefix: '/power_amp', dir: 'power_amp', defaultFile: 'index.html' },
+  { prefix: '/passive_filter', dir: 'passive_filter', defaultFile: 'index.html' },
 
   // Friendly aliases
   { prefix: '/resistor', dir: 'resistor-sheet-app', defaultFile: 'index.html' },
@@ -30,7 +31,10 @@ const ROUTE_MAP = [
   { prefix: '/fet-ac', dir: 'fet_small_signal', defaultFile: 'index.html' },
   { prefix: '/fet', dir: 'fet_apps', defaultFile: 'index.html' },
   { prefix: '/power-amp', dir: 'power_amp', defaultFile: 'index.html' },
-  { prefix: '/amp-classes', dir: 'power_amp', defaultFile: 'index.html' }
+  { prefix: '/amp-classes', dir: 'power_amp', defaultFile: 'index.html' },
+  { prefix: '/passive-filter', dir: 'passive_filter', defaultFile: 'index.html' },
+  { prefix: '/filters', dir: 'passive_filter', defaultFile: 'index.html' },
+  { prefix: '/filter-lab', dir: 'passive_filter', defaultFile: 'index.html' }
 ];
 
 const MIME_TYPES = {

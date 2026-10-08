@@ -1,0 +1,25 @@
+{
+  "name": "passive-filter-learning-app",
+  "version": "1.0.0",
+  "description": "Passive Filters (Low-Pass, High-Pass, Band-Pass, Notch / Band-Stop) Interactive Learning Lab with Bode Plots, Web Audio Sweep, Dual-Trace Scope & Google Sheets Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "passive-filter",
+    "low-pass-filter",
+    "high-pass-filter",
+    "band-pass-filter",
+    "notch-filter",
+    "rc-filter",
+    "rl-filter",
+    "rlc-filter",
+    "bode-plot",
+    "cutoff-frequency",
+    "electronics",
+    "simulator"
+  ],
+  "author": "Antigravity & allarm2553",
+  "license": "MIT"
+}
