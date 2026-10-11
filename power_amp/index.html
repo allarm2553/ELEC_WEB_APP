@@ -490,6 +490,29 @@
       background: rgba(56, 189, 248, 0.05);
     }
 
+    /* Datasheet & History Tables */
+    .datasheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .datasheet-table th, .datasheet-table td {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      text-align: left;
+    }
+    .datasheet-table th {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+    .datasheet-table tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .datasheet-table tr:hover {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
     /* Scope Channel Badges */
     .scope-ch-btn {
       background: #1e293b;
@@ -1281,43 +1304,89 @@
         </div>
       </div>
 
-      <!-- 10-Question Knowledge Quiz -->
-      <div class="glass-card" style="margin-bottom:1.5rem;">
-        <div class="card-title">
-          <div class="card-title-text">
-            <i class="fa-solid fa-graduation-cap" style="color:var(--accent-green);"></i>
-            แบบทดสอบประเมินความรู้: วงจรขยายกำลังแบบคลาสต่าง ๆ (10 ข้อ)
+      <!-- 10-Question Knowledge Quiz & Google Sheets Integration -->
+      <div class="grid-2col" style="margin-bottom:1.5rem;">
+        
+        <!-- Left: Quiz Questions -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-graduation-cap" style="color:var(--accent-green);"></i>
+              แบบทดสอบประเมินความรู้: วงจรขยายกำลัง (10 ข้อ)
+            </div>
+            <div style="display:flex;gap:0.45rem;align-items:center;">
+              <span style="font-family:var(--font-mono);font-size:0.95rem;color:var(--accent-green);font-weight:700;">
+                คะแนน: <span id="quiz-score-val">0</span> / 10
+              </span>
+              <button class="action-btn" onclick="resetQuiz()" style="padding:0.25rem 0.65rem;font-size:0.75rem;" title="ทำแบบทดสอบใหม่">
+                <i class="fa-solid fa-rotate"></i> เริ่มใหม่
+              </button>
+            </div>
           </div>
-          <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--accent-green);font-weight:700;">
-            คะแนนสะสม: <span id="quiz-score-val">0</span> / 10
+
+          <div id="quiz-container">
+            <!-- Questions dynamically injected via JS -->
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+            <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
+            <button class="btn-submit" onclick="submitQuizToSheets()"><i class="fa-solid fa-paper-plane"></i> บันทึกผลสอบลง Google Sheets</button>
           </div>
         </div>
 
-        <div id="quiz-container">
-          <!-- Questions dynamically injected via JS -->
-        </div>
-
-        <!-- Google Sheets Integration & Submission -->
-        <div class="sheet-submit-wrap">
-          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <!-- Right: Student Info & Submission History -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-cyan);"></i>
+              ข้อมูลผู้เรียนและประวัติการส่งคะแนน
+            </div>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.1rem;">
             <div>
-              <div style="font-size:0.85rem;font-weight:700;color:#ffffff;display:flex;align-items:center;gap:0.4rem;">
-                <i class="fa-solid fa-cloud-arrow-up" style="color:var(--accent-cyan);"></i>
-                บันทึกผลการทดสอบลง Google Sheets
-              </div>
-              <div style="font-size:0.75rem;color:var(--text-muted);">
-                ส่งผลคะแนนเข้าสู่วงระบบการประเมินผลการเรียนรู้ของวิทยาลัย / มหาวิทยาลัย
+              <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
+              <input type="text" id="input-student-name" class="input-field" placeholder="เช่น นายสมศักดิ์ วงจรงาม" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม:</label>
+              <input type="text" id="input-student-class" class="input-field" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์" style="width:100%;">
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;gap:4px;">
+              <label style="font-size:0.82rem;color:var(--text-muted);">Google Apps Script Web App URL:</label>
+              <div style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                <a href="./Code.gs" download="Code_power_amp.gs" title="ดาวน์โหลดไฟล์ Code.gs ประจำบทนี้" style="padding:2px 8px;font-size:0.75rem;background:rgba(59,130,246,0.2);border:1px solid #3b82f6;color:#93c5fd;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                  <i class="fa-solid fa-download"></i> โหลด Code.gs
+                </a>
+                <button type="button" onclick="copyCodeGsContent('power_amp')" title="คัดลอกโค้ด Code.gs ไปวางใน Google Apps Script" style="padding:2px 8px;font-size:0.75rem;background:rgba(168,85,247,0.2);border:1px solid #a855f7;color:#d8b4fe;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <i class="fa-solid fa-copy"></i> คัดลอก Code.gs
+                </button>
+                <button type="button" onclick="copyStudentShareLink('power_amp')" title="คัดลอกลิงก์ที่แนบ Google Apps Script ส่งให้นักเรียน" style="padding:2px 8px;font-size:0.75rem;background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#6ee7b7;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <i class="fa-solid fa-share-nodes"></i> คัดลอกลิงก์ให้นักเรียน
+                </button>
               </div>
             </div>
-            <input type="text" id="input-student-name" class="input-field" placeholder="ชื่อ-นามสกุล นักศึกษา" style="width:220px;">
-            <input type="text" id="input-student-class" class="input-field" placeholder="รหัสนักศึกษา / ห้องเรียน" style="width:180px;">
+            <input type="url" id="gas-url" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;font-family:var(--font-mono);font-size:0.78rem;">
           </div>
 
-          <div style="display:flex;gap:0.75rem;">
-            <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
-            <button class="btn-submit" onclick="submitQuizToSheets()"><i class="fa-solid fa-paper-plane"></i> บันทึกผลสอบ</button>
+          <div style="font-size:0.85rem;font-weight:600;color:var(--text-muted);margin-bottom:0.55rem;">
+            <i class="fa-solid fa-list-check"></i> ประวัติการส่งคะแนนในเซสชัน:
+          </div>
+          <div style="overflow-y:auto;max-height:340px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.1);">
+            <table class="datasheet-table" style="width:100%;">
+              <thead>
+                <tr><th>วัน-เวลา</th><th>ชื่อผู้เรียน</th><th>กิจกรรม</th><th>คะแนน</th></tr>
+              </thead>
+              <tbody id="history-table-body">
+                <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.5rem;">ยังไม่มีประวัติการส่งคะแนน</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
+
       </div>
 
     </section>
@@ -1380,7 +1449,8 @@
       quiz: {
         score: 0,
         answered: {}
-      }
+      },
+      history: []
     };
 
     /* ============================================================== */
@@ -2489,14 +2559,27 @@
       document.getElementById('quiz-score-val').textContent = state.quiz.score;
     }
 
-    function exportQuizCSV() {
-      const student = document.getElementById('input-student-name').value || 'นักศึกษา';
-      const sClass = document.getElementById('input-student-class').value || 'ทั่วไป';
-      const timestamp = new Date().toLocaleString('th-TH');
+    function resetQuiz() {
+      state.quiz.score = 0;
+      state.quiz.answered = {};
+      document.getElementById('quiz-score-val').textContent = '0';
+      renderQuiz();
+    }
 
-      let csv = `วัน-เวลา,ชื่อผู้เรียน,รหัส/ห้องเรียน,คะแนนสอบ (เต็ม 10),ผลการประเมิน\n`;
-      const passText = state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวนเพิ่มเติม';
-      csv += `"${timestamp}","${student}","${sClass}",${state.quiz.score},"${passText}"\n`;
+    function exportQuizCSV() {
+      const student = document.getElementById('input-student-name').value.trim() || 'นักศึกษา';
+      const sClass = document.getElementById('input-student-class').value.trim() || 'ทั่วไป';
+
+      let csv = 'Timestamp,Student,Class,Activity,Score,Evaluation\n';
+      if (state.history && state.history.length > 0) {
+        state.history.forEach(r => {
+          csv += `"${r.timestamp}","${r.student}","${r.class || ''}","${r.activity}","${r.result}","${r.note || ''}"\n`;
+        });
+      } else {
+        const timestamp = new Date().toLocaleString('th-TH');
+        const passText = state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวนเพิ่มเติม';
+        csv += `"${timestamp}","${student}","${sClass}","Power Amp Quiz","${state.quiz.score}/10","${passText}"\n`;
+      }
 
       // UTF-8 BOM download
       const blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8;' });
@@ -2508,12 +2591,18 @@
       URL.revokeObjectURL(url);
     }
 
-    function submitQuizToSheets() {
-      const student = document.getElementById('input-student-name').value;
-      const sClass = document.getElementById('input-student-class').value;
+    async function submitQuizToSheets() {
+      const student = document.getElementById('input-student-name').value.trim();
+      const sClass = document.getElementById('input-student-class').value.trim();
+      const gasUrl = document.getElementById('gas-url').value.trim();
 
       if (!student) {
         alert('กรุณากรอกชื่อ-นามสกุลก่อนบันทึกผลสอบ');
+        return;
+      }
+
+      if (!gasUrl) {
+        alert('กรุณากรอก Google Apps Script Web App URL ก่อนบันทึกผลสอบครับ\n\n(หรือคัดลอก Web App URL ที่อาจารย์ได้ Deploy ไว้มาวางในช่อง)');
         return;
       }
 
@@ -2522,18 +2611,112 @@
         class: sClass,
         activity: 'Power Amplifier Classes Quiz (10 ข้อ)',
         result: `${state.quiz.score} / 10 คะแนน`,
-        note: `คลาสที่ศึกษา: Class A, B, AB, C, D (คะแนน ${state.quiz.score >= 5 ? 'ผ่าน' : 'ไม่ผ่าน'})`
+        note: `คลาสที่ศึกษา: Class A, B, AB, C, D (คะแนน ${state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'})`
       };
 
-      // If running inside Google Apps Script iframe
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => alert(res.message || 'บันทึกคะแนนลง Google Sheet สำเร็จ!'))
-          .withFailureHandler(err => alert('เกิดข้อผิดพลาด: ' + err))
-          .savePowerAmpToSheet(payload);
-      } else {
-        alert(`บันทึกผลสอบของ ${student} สำเร็จ!\nคะแนน: ${state.quiz.score} / 10\n(โหมด Local Simulator บันทึกข้อมูลเรียบร้อย)`);
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const now = new Date();
+        const timeStr = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        if (!state.history) state.history = [];
+        state.history.unshift({
+          timestamp: timeStr,
+          student: student,
+          class: sClass,
+          activity: 'Power Amp Quiz',
+          result: `${state.quiz.score} / 10`,
+          note: state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'
+        });
+        updateHistoryTable();
+
+        alert(`บันทึกผลสอบของ ${student} ลง Google Sheets สำเร็จเรียบร้อยแล้ว! 🎉\nคะแนน: ${state.quiz.score} / 10`);
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
       }
+    }
+
+    function updateHistoryTable() {
+      const tbody = document.getElementById('history-table-body');
+      if (!tbody) return;
+      if (!state.history || state.history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.5rem;">ยังไม่มีประวัติการส่งคะแนน</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.history.map(h => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:0.75rem;">${h.timestamp}</td>
+          <td><strong>${h.student}</strong></td>
+          <td>${h.activity}</td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--accent-green);">${h.result}</td>
+        </tr>
+      `).join('');
+    }
+
+    function copyCodeGsContent(folderName) {
+      fetch('./Code.gs')
+        .then(res => {
+          if (!res.ok) throw new Error("Network error");
+          return res.text();
+        })
+        .then(code => {
+          navigator.clipboard.writeText(code).then(() => {
+            alert("คัดลอก Code.gs สำเร็จ! 🎉\n\nคัดลอกโค้ด Google Apps Script ประจำบทนี้ลง Clipboard เรียบร้อยแล้ว\nสามารถเปิด Google Apps Script แล้วกด Ctrl+V วางเพื่อ Deploy ได้ทันที!");
+          }).catch(() => {
+            prompt("คัดลอกโค้ดด้านล่างนี้ไปวางใน Code.gs:", code);
+          });
+        })
+        .catch(() => {
+          window.open("https://github.com/allarm2553/ELEC_WEB_APP/blob/main/" + folderName + "/Code.gs", "_blank");
+        });
+    }
+
+    function copyStudentShareLink(prefix) {
+      const input = document.getElementById('gas-url');
+      const val = (input && input.value.trim()) || localStorage.getItem(prefix + '_gas_url') || localStorage.getItem('gas_url') || '';
+      if (!val || !val.startsWith('https://script.google.com')) {
+        alert('กรุณากรอกหรือวาง Google Apps Script Web App URL ก่อนคัดลอกลิงก์ครับ');
+        return;
+      }
+      const shareUrl = window.location.origin + window.location.pathname + '?gas=' + encodeURIComponent(val);
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert('คัดลอกลิงก์สำหรับส่งให้นักเรียนเรียบร้อยแล้ว! 🎉\n\n' + shareUrl + '\n\nเมื่อนักเรียนคลิกลิงก์นี้ ระบบจะเชื่อมต่อ Google Sheets ของอาจารย์โดยอัตโนมัติ');
+      }).catch(() => {
+        prompt('คัดลอกลิงก์นี้ส่งให้นักเรียน:', shareUrl);
+      });
+    }
+
+    function initGasUrlIntegration(prefix) {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryGas = urlParams.get('gas') || urlParams.get('endpoint') || urlParams.get('gasUrl') || urlParams.get('gas_url');
+        if (queryGas && queryGas.trim().startsWith('https://script.google.com')) {
+          const cleanGas = queryGas.trim();
+          localStorage.setItem(prefix + '_gas_url', cleanGas);
+          localStorage.setItem('gas_url', cleanGas);
+        }
+        const savedUrl = localStorage.getItem(prefix + '_gas_url') || localStorage.getItem('gas_url');
+        const gasInput = document.getElementById('gas-url');
+        if (savedUrl && gasInput) gasInput.value = savedUrl;
+        if (gasInput) {
+          gasInput.addEventListener('input', () => {
+            try { localStorage.setItem(prefix + '_gas_url', gasInput.value.trim()); } catch(e){}
+          });
+        }
+        const savedName = localStorage.getItem('elec_student_name');
+        const savedClass = localStorage.getItem('elec_student_class');
+        const nameInput = document.getElementById('input-student-name');
+        const classInput = document.getElementById('input-student-class');
+        if (savedName && nameInput) nameInput.value = savedName;
+        if (savedClass && classInput) classInput.value = savedClass;
+        if (nameInput) nameInput.addEventListener('input', () => { try { localStorage.setItem('elec_student_name', nameInput.value.trim()); } catch(e){} });
+        if (classInput) classInput.addEventListener('input', () => { try { localStorage.setItem('elec_student_class', classInput.value.trim()); } catch(e){} });
+      } catch(e){}
     }
 
     /* ============================================================== */
@@ -2777,6 +2960,7 @@
 
     // Startup initialization
     window.addEventListener('DOMContentLoaded', () => {
+      initGasUrlIntegration('power_amp');
       renderQuiz();
       selectConductionClass('A');
       updateClassASim();
