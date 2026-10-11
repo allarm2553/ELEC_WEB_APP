@@ -1067,11 +1067,11 @@
                 <span class="control-label-title">แรงดันป้อนภายนอก (Applied Voltage)</span>
                 <span class="control-value-badge" id="slider-voltage-badge">0.00 V</span>
               </div>
-              <input type="range" id="slider-pn-voltage" min="-3.0" max="1.5" step="0.05" value="0" oninput="onPnVoltageChange(this.value)">
+              <input type="range" id="slider-pn-voltage" min="-3.0" max="4.0" step="0.05" value="0" oninput="onPnVoltageChange(this.value)">
               <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 4px;">
                 <span>-3.0V (Reverse Bias)</span>
                 <span>0V</span>
-                <span>+1.5V (Forward Bias)</span>
+                <span id="pn-slider-max-label">+4.0V (Forward Bias)</span>
               </div>
             </div>
 
@@ -1082,8 +1082,8 @@
               <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="setPnVoltage(0)">
                 <i class="fa-solid fa-minus"></i> ไบแอสศูนย์ (0V)
               </button>
-              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="setPnVoltage(0.75)">
-                <i class="fa-solid fa-arrow-right"></i> ไบแอสตรง (+0.75V)
+              <button class="btn btn-secondary btn-sm" id="btn-pn-forward" style="flex:1;" onclick="setForwardBiasAuto()">
+                <i class="fa-solid fa-arrow-right"></i> <span id="btn-pn-fwd-text">ไบแอสตรง (+0.75V)</span>
               </button>
             </div>
 
@@ -2950,6 +2950,19 @@
       }
     }
 
+    function getRecommendedForwardBias(mat) {
+      if (mat === 'germanium') return 0.40;
+      if (mat === 'schottky') return 0.35;
+      if (mat === 'led_red') return 2.00;
+      if (mat === 'led_blue') return 3.20;
+      return 0.75; // silicon
+    }
+
+    function setForwardBiasAuto() {
+      const fwdV = getRecommendedForwardBias(state.pn.material);
+      setPnVoltage(fwdV);
+    }
+
     function onMaterialChange() {
       const mat = document.getElementById('pn-material-select').value;
       state.pn.material = mat;
@@ -2961,7 +2974,19 @@
       else if (mat === 'led_blue') { barrier = 3.00; name = 'InGaN Blue LED'; }
       state.pn.barrierV = barrier;
       document.getElementById('pn-barrier-display').innerHTML = barrier.toFixed(2) + ' <span class="readout-unit">V</span>';
-      calculatePnState();
+      
+      const recFwd = getRecommendedForwardBias(mat);
+      const fwdTextEl = document.getElementById('btn-pn-fwd-text');
+      if (fwdTextEl) {
+        fwdTextEl.textContent = `ไบแอสตรง (+${recFwd.toFixed(2)}V)`;
+      }
+
+      // If already in forward bias, adjust voltage so LED immediately conducts properly
+      if (state.pn.voltage > 0) {
+        setPnVoltage(recFwd);
+      } else {
+        calculatePnState();
+      }
       playSound('click');
     }
 
@@ -2980,6 +3005,12 @@
     function calculatePnState() {
       const V = state.pn.voltage;
       const Vb = state.pn.barrierV;
+      const mat = state.pn.material;
+      let name = 'Silicon (Si)';
+      if (mat === 'germanium') name = 'Germanium (Ge)';
+      else if (mat === 'schottky') name = 'Schottky Barrier';
+      else if (mat === 'led_red') name = 'GaAsP Red LED';
+      else if (mat === 'led_blue') name = 'InGaN Blue LED';
       
       // Calculate depletion width factor
       let w = 1.0;
@@ -3010,11 +3041,17 @@
 
       const badge = document.getElementById('bias-state-badge');
       const desc = document.getElementById('pn-theory-desc');
-      if (V > 0.1) {
+      if (V > 0.05) {
         badge.className = 'status-badge connected';
         badge.innerHTML = '<i class="fa-solid fa-arrow-right-arrow-left"></i> ไบแอสตรง (Forward Bias)';
-        desc.innerHTML = `<strong>ไบแอสตรง (Forward Bias):</strong> แรงดันบวกผลักให้โฮล และแรงดันลบผลักให้อิเล็กตรอนเคลื่อนที่เข้าหากัน <strong>รอยพร่องประจุแคบลง (W_d = ${w.toFixed(2)} μm)</strong> เมื่อแรงดันเกินแรงดันกั้น ${Vb.toFixed(2)}V พาหะจะข้ามรอยต่อได้อย่างอิสระ เกิดกระแสไหล <strong>${I.toFixed(2)} mA</strong>`;
-      } else if (V < -0.1) {
+        if (V >= Vb) {
+          const isLed = (mat === 'led_red' || mat === 'led_blue');
+          const ledNote = isLed ? ` ✨ <strong style="color:${mat === 'led_red' ? '#f87171' : '#60a5fa'};">ไดโอดเปล่งแสงสว่าง (LED Conduction &amp; Photon Emission)</strong>` : '';
+          desc.innerHTML = `<strong>ไบแอสตรงนำกระแส (Forward Bias Active):</strong> แรงดันบวกผลักให้โฮล และแรงดันลบผลักให้อิเล็กตรอนเคลื่อนที่เข้าหากัน <strong>รอยพร่องประจุแคบลงมาก (W_d = ${w.toFixed(2)} μm)</strong> แรงดันภายนอก (+${V.toFixed(2)}V) สูงเกินแรงดันกั้น ${Vb.toFixed(2)}V พาหะจึงข้ามรอยต่อได้อย่างอิสระ เกิดกระแสไหล <strong>${I.toFixed(2)} mA</strong>${ledNote}`;
+        } else {
+          desc.innerHTML = `<strong>ไบแอสตรงแต่ยังไม่นำกระแส (V_bias &lt; แรงดันกั้น ${Vb.toFixed(2)}V):</strong> แรงดันภายนอก (+${V.toFixed(2)}V) ยังต่ำกว่าแรงดันกั้นของ ${name} (${Vb.toFixed(2)}V) รอยพร่องประจุแคบลงเหลือ ${w.toFixed(2)} μm แต่พาหะยังข้ามกำแพงศักย์ไม่ได้ กระแสจึงไหลเพียง <strong>${I.toFixed(2)} mA</strong> <span style="color:var(--accent-amber); font-weight:600;">(กรุณาเลื่อนแรงดันให้เกิน ${Vb.toFixed(2)}V หรือกดปุ่ม "ไบแอสตรง" ด้านบนเพื่อให้ LED นำกระแส/สว่าง)</span>`;
+        }
+      } else if (V < -0.05) {
         badge.className = 'status-badge';
         badge.style.borderColor = '#f43f5e';
         badge.style.color = '#f43f5e';
@@ -3083,6 +3120,28 @@
       pnCtx.fillText('Depletion Region (บริเวณรอยพร่อง)', midX, 30);
       pnCtx.fillText(`Barrier Potential: ~${state.pn.barrierV.toFixed(2)}V`, midX, H - 15);
       pnCtx.textAlign = 'left';
+
+      // Photon Emission Glow for LEDs when forward biased above barrier
+      if ((state.pn.material === 'led_red' || state.pn.material === 'led_blue') && state.pn.voltage >= state.pn.barrierV) {
+        const isRed = state.pn.material === 'led_red';
+        const colorPrefix = isRed ? 'rgba(239, 68, 68, ' : 'rgba(59, 130, 246, ';
+        const grad = pnCtx.createRadialGradient(midX, H / 2, 5, midX, H / 2, 85);
+        grad.addColorStop(0, colorPrefix + '0.65)');
+        grad.addColorStop(0.4, colorPrefix + '0.22)');
+        grad.addColorStop(1, colorPrefix + '0)');
+        pnCtx.fillStyle = grad;
+        pnCtx.fillRect(midX - 85, 40, 170, H - 80);
+
+        pnCtx.save();
+        pnCtx.font = 'bold 12px Chakra Petch, sans-serif';
+        pnCtx.fillStyle = isRed ? '#fca5a5' : '#93c5fd';
+        pnCtx.textAlign = 'center';
+        pnCtx.fillText(isRed ? '✨ LED สว่าง (Red Light ~650nm)' : '✨ LED สว่าง (Blue Light ~470nm)', midX, H / 2 - 35);
+        pnCtx.font = '10px Sarabun, sans-serif';
+        pnCtx.fillStyle = '#ffffff';
+        pnCtx.fillText('พาหะรวมตัวคายพลังงานเป็นแสง (hν = Eg)', midX, H / 2 + 45);
+        pnCtx.restore();
+      }
 
       // Anode & Cathode Metal Electrodes
       pnCtx.fillStyle = '#64748b';
