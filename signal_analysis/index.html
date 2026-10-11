@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แอปการเรียนรู้สัญญาณไฟฟ้าและอิเล็กทรอนิกส์ — Electrical & Electronic Signals Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #050b14;
+      --bg-surface: #0a1322;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-bg-hover: rgba(30, 41, 59, 0.88);
+      --card-border: rgba(6, 182, 212, 0.22);
+      --card-border-hover: rgba(6, 182, 212, 0.5);
+      
+      --accent-cyan: #06b6d4;
+      --accent-blue: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-rose: #f43f5e;
+      --accent-indigo: #6366f1;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-body: 'Sarabun', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(99, 102, 241, 0.05) 0px, transparent 60%),
+        radial-gradient(at 0% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+    /* Top Navigation Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(10, 19, 34, 0.88);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.75rem 1.5rem;
+    }
+
+    .header-container {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.45);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-app-num {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-portal-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-portal-home:hover {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+    }
+
+    /* Tab Bar Navigation */
+    .tab-bar-wrap {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.5rem 1.5rem;
+    }
+
+    .tab-bar {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(56, 189, 248, 0.15));
+      border: 1px solid var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1540px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout Grids */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .grid-2col-even {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2col, .grid-2col-even { grid-template-columns: 1fr; }
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      margin-bottom: 1.25rem;
+      transition: border-color 0.2s;
+    }
+
+    .glass-card:hover {
+      border-color: var(--card-border-hover);
+    }
+
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.65rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-title-text {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .badge-cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.35); }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-rose { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-purple { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); border: 1px solid rgba(168, 85, 247, 0.35); }
+
+    /* Canvas Wrappers */
+    .canvas-wrap {
+      background: #020610;
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Controls Panel */
+    .control-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 0.3rem;
+      color: var(--text-muted);
+    }
+
+    .control-val-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Pill Selection Buttons */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .pill-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(56, 189, 248, 0.25));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-val.cyan { color: var(--accent-cyan); }
+    .metric-val.green { color: var(--accent-emerald); }
+    .metric-val.amber { color: var(--accent-amber); }
+    .metric-val.rose { color: var(--accent-rose); }
+    .metric-val.purple { color: var(--accent-purple); }
+
+    /* Live Math Solver Box */
+    .math-step-box {
+      background: #020610;
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.84rem;
+      font-family: var(--font-mono);
+      line-height: 1.8;
+      color: var(--text-main);
+    }
+
+    .math-step-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.25rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .math-step-row:last-child {
+      border-bottom: none;
+    }
+
+    .math-step-desc {
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--accent-cyan);
+      font-family: var(--font-display);
+      font-weight: 700;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Audio Synth Card */
+    .audio-synth-card {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .audio-play-btn {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #050b14;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+    }
+
+    .audio-play-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(6, 182, 212, 0.6);
+    }
+
+    .audio-play-btn.playing {
+      background: linear-gradient(135deg, var(--accent-rose), #e11d48);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+    }
+
+    /* Quiz Component */
+    .quiz-question-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-q-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .quiz-q-num {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .quiz-options { grid-template-columns: 1fr; }
+    }
+
+    .quiz-opt-btn {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .quiz-opt-btn:hover {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-cyan);
+    }
+
+    .quiz-opt-btn.correct {
+      background: rgba(16, 185, 129, 0.25) !important;
+      border-color: var(--accent-emerald) !important;
+      color: #34d399 !important;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.incorrect {
+      background: rgba(244, 63, 94, 0.25) !important;
+      border-color: var(--accent-rose) !important;
+      color: #f87171 !important;
+    }
+
+    .quiz-explain {
+      margin-top: 0.65rem;
+      padding: 0.6rem 0.85rem;
+      background: rgba(2, 6, 23, 0.7);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    /* Google Sheets Submit Bar */
+    .sheet-submit-wrap {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .input-field {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .action-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 11, 20, 0.95);
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <i class="fa-solid fa-wave-square"></i>
+        </div>
+        <div>
+          <div class="brand-title">สัญญาณทางไฟฟ้าและอิเล็กทรอนิกส์</div>
+          <div class="brand-subtitle">
+            <span class="badge-app-num">LAB 13</span>
+            <span>Electrical &amp; Electronic Signals Interactive Learning Lab</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="../index.html" class="btn-portal-home">
+          <i class="fa-solid fa-house"></i>
+          <span>กลับสู่หน้าหลักรวม (Master Portal)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar-wrap">
+    <div class="tab-bar">
+      <button class="nav-tab-btn active" onclick="switchTab('tab-waveforms', this)">
+        <i class="fa-solid fa-shapes"></i>
+        <span>1. รูปคลื่นพื้นฐาน &amp; พารามิเตอร์</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tab-math-solver', this)">
+        <i class="fa-solid fa-calculator"></i>
+        <span>2. ตัวแปลง &amp; คำนวณค่าสัญญาณสด</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tab-phasor', this)">
+        <i class="fa-solid fa-compass"></i>
+        <span>3. วงกลมหนึ่งหน่วย &amp; เฟเซอร์</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tab-fourier', this)">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>4. การสังเคราะห์ฮาร์มอนิกฟูเรียร์</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchTab('tab-audio-quiz', this)">
+        <i class="fa-solid fa-volume-high"></i>
+        <span>5. ฟังเสียงคลื่นจริง &amp; แบบทดสอบ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- ============================================================== -->
+    <!-- TAB 1: WAVEFORMS & PARAMETERS ANATOMY                          -->
+    <!-- ============================================================== -->
+    <section id="tab-waveforms" class="tab-content active">
+      <div class="grid-2col">
+        
+        <!-- Left: Dynamic Waveform Display Screen -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-tv" style="color:var(--accent-cyan);"></i>
+              จอแสดงรูปคลื่นและเส้นบอกระดับพารามิเตอร์ (Waveform Display)
+            </div>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <span class="badge-pill badge-cyan" id="scope-status-badge">RUNNING</span>
+              <button class="action-btn" id="btn-toggle-run" onclick="toggleWaveformRun()" style="padding:0.25rem 0.65rem;font-size:0.75rem;">
+                <i class="fa-solid fa-pause" id="icon-toggle-run"></i> <span id="text-toggle-run">หยุดภาพ</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" style="height:360px;">
+            <canvas id="canvas-main-waveform" width="860" height="360"></canvas>
+          </div>
+
+          <!-- Parameter Overlays Toggles -->
+          <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.85rem;font-size:0.78rem;color:var(--text-muted);align-items:center;">
+            <span style="font-weight:600;color:#ffffff;">แสดงเส้นวัด:</span>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-vp" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-emerald);">Peak (Vp)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-vpp" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-cyan);">Peak-to-Peak (Vp-p)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-vrms" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-blue);">RMS (Vrms)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-vavg" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-purple);">Average (Vavg)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-vdc" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-amber);">DC Offset</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;">
+              <input type="checkbox" id="chk-show-period" checked onchange="updateWaveformView()">
+              <span style="color:var(--accent-rose);">Period (T)</span>
+            </label>
+          </div>
+
+          <!-- 6 Key Metrics Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">แรงดันยอด (Peak: V<sub>p</sub>)</span>
+              <span class="metric-val green" id="metric-vp">5.00 V</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">แรงดันยอดถึงยอด (V<sub>p-p</sub>)</span>
+              <span class="metric-val cyan" id="metric-vpp">10.00 V</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">แรงดันยังผล (V<sub>rms</sub>)</span>
+              <span class="metric-val purple" id="metric-vrms">3.54 V</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">แรงดันเฉลี่ย (V<sub>avg</sub>)</span>
+              <span class="metric-val amber" id="metric-vavg">3.18 V</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">คาบเวลา (Period: T)</span>
+              <span class="metric-val rose" id="metric-period">1.00 ms</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Form &amp; Crest Factor</span>
+              <span class="metric-val" id="metric-factors" style="font-size:0.95rem;color:var(--accent-blue);">1.11 / 1.41</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Signal Generator Controls & Waveform Selector -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-sliders" style="color:var(--accent-amber);"></i>
+              เครื่องกำเนิดสัญญาณ (Signal Generator Controls)
+            </div>
+          </div>
+
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;">เลือกรูปคลื่นสัญญาณ (Waveform Type):</div>
+          <div class="pill-group">
+            <button class="pill-btn active" id="btn-wave-sine" onclick="setWaveformType('sine', this)">
+              <i class="fa-solid fa-bezier-curve"></i> Sine (ไซน์)
+            </button>
+            <button class="pill-btn" id="btn-wave-square" onclick="setWaveformType('square', this)">
+              <i class="fa-solid fa-chart-area"></i> Square (สี่เหลี่ยม)
+            </button>
+            <button class="pill-btn" id="btn-wave-triangle" onclick="setWaveformType('triangle', this)">
+              <i class="fa-solid fa-play" style="transform:rotate(-90deg);"></i> Triangle (สามเหลี่ยม)
+            </button>
+            <button class="pill-btn" id="btn-wave-sawtooth" onclick="setWaveformType('sawtooth', this)">
+              <i class="fa-solid fa-chart-line"></i> Sawtooth (ฟันเลื่อย)
+            </button>
+            <button class="pill-btn" id="btn-wave-dc" onclick="setWaveformType('dc', this)">
+              <i class="fa-solid fa-minus"></i> DC Level (ไฟตรง)
+            </button>
+            <button class="pill-btn" id="btn-wave-halfrect" onclick="setWaveformType('halfrect', this)">
+              <i class="fa-solid fa-circle-half-stroke"></i> Half-Wave Rect
+            </button>
+            <button class="pill-btn" id="btn-wave-fullrect" onclick="setWaveformType('fullrect', this)">
+              <i class="fa-solid fa-circle"></i> Full-Wave Rect
+            </button>
+          </div>
+
+          <!-- Sliders -->
+          <div style="margin-top:1rem;">
+            
+            <div class="control-group">
+              <div class="control-header">
+                <span>ความถี่ (Frequency: f)</span>
+                <span class="control-val-badge" id="val-ctrl-freq">1.00 kHz</span>
+              </div>
+              <input type="range" id="slider-freq" min="10" max="20000" step="10" value="1000" oninput="onSignalParamChange()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>แอมพลิจูดแรงดันยอด (Peak: V<sub>p</sub>)</span>
+                <span class="control-val-badge" id="val-ctrl-amp">5.0 V</span>
+              </div>
+              <input type="range" id="slider-amp" min="0.5" max="15.0" step="0.5" value="5.0" oninput="onSignalParamChange()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>แรงดันออฟเซ็ตไฟตรง (DC Offset: V<sub>dc</sub>)</span>
+                <span class="control-val-badge" id="val-ctrl-offset">0.0 V</span>
+              </div>
+              <input type="range" id="slider-offset" min="-10.0" max="10.0" step="0.5" value="0.0" oninput="onSignalParamChange()">
+            </div>
+
+            <div class="control-group" id="grp-duty-cycle" style="display:none;">
+              <div class="control-header">
+                <span>วัฏจักรการทำงานพัลส์ (Duty Cycle: D)</span>
+                <span class="control-val-badge" id="val-ctrl-duty">50 %</span>
+              </div>
+              <input type="range" id="slider-duty" min="5" max="95" step="1" value="50" oninput="onSignalParamChange()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>มุมเฟสเริ่มต้น (Phase Angle: &theta;)</span>
+                <span class="control-val-badge" id="val-ctrl-phase">0.0&deg;</span>
+              </div>
+              <input type="range" id="slider-phase" min="-180" max="180" step="5" value="0" oninput="onSignalParamChange()">
+            </div>
+
+          </div>
+
+          <!-- Mathematical Formula of Current Wave -->
+          <div class="math-step-box" style="margin-top:1rem;">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">สมการคณิตศาสตร์ของสัญญาณ ณ ขณะนี้ (Mathematical Expression):</div>
+            <div id="wave-math-formula" style="color:var(--accent-cyan);font-weight:700;font-size:0.95rem;">
+              v(t) = 5.00 · sin(2π · 1000 · t) + 0.00 V
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Waveform Reference & Comparison Table -->
+      <div class="glass-card" style="margin-top:1.25rem;">
+        <div class="card-title">
+          <div class="card-title-text">
+            <i class="fa-solid fa-table" style="color:var(--accent-emerald);"></i>
+            ตารางเปรียบเทียบพารามิเตอร์ของรูปคลื่นมาตรฐาน (Waveform Engineering Reference)
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ชนิดรูปคลื่น (Waveform)</th>
+                <th>แรงดันประสิทธิผล (V<sub>rms</sub>)</th>
+                <th>แรงดันเฉลี่ยครึ่งคาบ (V<sub>avg</sub>)</th>
+                <th>Crest Factor (k<sub>a</sub> = V<sub>p</sub> / V<sub>rms</sub>)</th>
+                <th>Form Factor (k<sub>f</sub> = V<sub>rms</sub> / V<sub>avg</sub>)</th>
+                <th>การนำไปใช้งานจริง (Real Applications)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong style="color:var(--accent-cyan);">Sine Wave (คลื่นไซน์)</strong></td>
+                <td>V<sub>p</sub> / &radic;2 &approx; <strong>0.707 V<sub>p</sub></strong></td>
+                <td>2V<sub>p</sub> / &pi; &approx; <strong>0.637 V<sub>p</sub></strong></td>
+                <td>&radic;2 &approx; <strong>1.414</strong></td>
+                <td>&pi; / (2&radic;2) &approx; <strong>1.111</strong></td>
+                <td>ไฟบ้าน 220V 50Hz, สัญญาณวิทยุ RF, เสียงบริสุทธิ์</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-amber);">Square Wave (คลื่นสี่เหลี่ยมสมมาตร)</strong></td>
+                <td>V<sub>p</sub> = <strong>1.000 V<sub>p</sub></strong></td>
+                <td>V<sub>p</sub> = <strong>1.000 V<sub>p</sub></strong></td>
+                <td><strong>1.000</strong></td>
+                <td><strong>1.000</strong></td>
+                <td>สัญญาณนาฬิกา Clock ไอซีดิจิทัล, PWM ขับมอเตอร์</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-emerald);">Triangle Wave (คลื่นสามเหลี่ยม)</strong></td>
+                <td>V<sub>p</sub> / &radic;3 &approx; <strong>0.577 V<sub>p</sub></strong></td>
+                <td>V<sub>p</sub> / 2 = <strong>0.500 V<sub>p</sub></strong></td>
+                <td>&radic;3 &approx; <strong>1.732</strong></td>
+                <td>2 / &radic;3 &approx; <strong>1.155</strong></td>
+                <td>วงจรกำเนิดคลื่นกวาดเชิงเส้น (Linear Ramp), โมดูเลเตอร์ PWM</td>
+              </tr>
+              <tr>
+                <td><strong style="color:var(--accent-rose);">Sawtooth Wave (คลื่นฟันเลื่อย)</strong></td>
+                <td>V<sub>p</sub> / &radic;3 &approx; <strong>0.577 V<sub>p</sub></strong></td>
+                <td>V<sub>p</sub> / 2 = <strong>0.500 V<sub>p</sub></strong></td>
+                <td>&radic;3 &approx; <strong>1.732</strong></td>
+                <td>2 / &radic;3 &approx; <strong>1.155</strong></td>
+                <td>สัญญาณกวาดแนวนอน (Timebase Sweep) ในออสซิลโลสโคป, จอ CRT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: SIGNAL MATH SOLVER LAB                                  -->
+    <!-- ============================================================== -->
+    <section id="tab-math-solver" class="tab-content">
+      <div class="grid-2col">
+
+        <!-- Left: Interactive Math Solver Inputs -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-calculator" style="color:var(--accent-cyan);"></i>
+              เครื่องคำนวณและแปลงพารามิเตอร์สัญญาณสด (Live Signal Calculator)
+            </div>
+            <div class="pill-group" style="margin-bottom:0;">
+              <button class="pill-btn active" id="btn-calc-mode-vp" onclick="setCalcMode('from_vp', this)">เริ่มจาก Peak (Vp)</button>
+              <button class="pill-btn" id="btn-calc-mode-vrms" onclick="setCalcMode('from_vrms', this)">เริ่มจาก RMS (Vrms)</button>
+              <button class="pill-btn" id="btn-calc-mode-vpp" onclick="setCalcMode('from_vpp', this)">เริ่มจาก Vp-p</button>
+            </div>
+          </div>
+
+          <div style="margin-top:0.5rem;">
+            <div class="control-group">
+              <div class="control-header">
+                <span id="label-calc-input-v">แรงดันยอด (Peak Voltage: Vp)</span>
+                <span class="control-val-badge" id="val-calc-input-v">311.1 V</span>
+              </div>
+              <input type="range" id="slider-calc-v" min="1" max="500" step="1" value="311" oninput="updateLiveMathSolver()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>ความถี่ของสัญญาณ (Frequency: f)</span>
+                <span class="control-val-badge" id="val-calc-f">50.0 Hz</span>
+              </div>
+              <input type="range" id="slider-calc-f" min="1" max="1000" step="1" value="50" oninput="updateLiveMathSolver()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>แรงดันออฟเซ็ตไฟตรง (DC Offset: Vdc)</span>
+                <span class="control-val-badge" id="val-calc-vdc">0.0 V</span>
+              </div>
+              <input type="range" id="slider-calc-vdc" min="-100" max="100" step="2" value="0" oninput="updateLiveMathSolver()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>ความต้านทานโหลด (Load Resistor: RL)</span>
+                <span class="control-val-badge" id="val-calc-rl">100 Ω</span>
+              </div>
+              <input type="range" id="slider-calc-rl" min="10" max="1000" step="10" value="100" oninput="updateLiveMathSolver()">
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div style="margin-top:1.25rem;">
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;">ตัวอย่างค่ามาตรฐานที่พบบ่อยในงานวิศวกรรม (Engineering Presets):</div>
+            <div class="pill-group" style="margin-bottom:0;">
+              <button class="pill-btn" onclick="applyCalcPreset('mains_220')">ไฟบ้านไทย (220V RMS, 50Hz)</button>
+              <button class="pill-btn" onclick="applyCalcPreset('mains_110')">ไฟอเมริกา (110V RMS, 60Hz)</button>
+              <button class="pill-btn" onclick="applyCalcPreset('ttl_5v')">สัญญาณดิจิทัล TTL (5V Peak, 1kHz)</button>
+              <button class="pill-btn" onclick="applyCalcPreset('audio_line')">Audio Line Level (1V RMS, 1kHz)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Step-by-Step Solver Cards -->
+        <div class="glass-card">
+          <div class="card-title">
+            <div class="card-title-text">
+              <i class="fa-solid fa-list-check" style="color:var(--accent-emerald);"></i>
+              ขั้นตอนการคำนวณและแทนค่าตัวเลขสด (Step-by-Step Solution)
+            </div>
+            <span class="badge-pill badge-green">LIVE SOLVER</span>
+          </div>
+
+          <div class="math-step-box" style="margin-top:0;">
+            <div style="font-weight:700;color:var(--accent-cyan);margin-bottom:0.4rem;">
+              1. ความสัมพันธ์ด้านเวลาและความถี่ (Time &amp; Frequency):
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; คาบเวลา (Period: T = 1/f):</span>
+              <span id="step-math-t">T = 1 / 50.0 Hz = 20.00 ms</span>
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; ความถี่เชิงมุม (&omega; = 2&pi;f):</span>
+              <span id="step-math-omega">&omega; = 2&pi; &times; 50.0 = 314.16 rad/s</span>
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; ความยาวคลื่นในสุญญากาศ (&lambda; = c/f):</span>
+              <span id="step-math-lambda">&lambda; = 3&times;10<sup>8</sup> / 50 = 6,000 km</span>
+            </div>
+
+            <div style="font-weight:700;color:var(--accent-emerald);margin-top:0.8rem;margin-bottom:0.4rem;">
+              2. ขนาดแรงดันประสิทธิผลและแรงดันเฉลี่ย (RMS &amp; Average):
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; แรงดันยังผล (Vrms = Vp / &radic;2):</span>
+              <span id="step-math-vrms">Vrms = 311.1 / 1.414 = 220.00 V</span>
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; แรงดันยอดถึงยอด (Vp-p = 2Vp):</span>
+              <span id="step-math-vpp">Vp-p = 2 &times; 311.1 = 622.20 V</span>
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; แรงดันเฉลี่ยครึ่งคาบ (Vavg = 2Vp / &pi;):</span>
+              <span id="step-math-vavg">Vavg = 2(311.1) / &pi; = 198.06 V</span>
+            </div>
+
+            <div style="font-weight:700;color:var(--accent-amber);margin-top:0.8rem;margin-bottom:0.4rem;">
+              3. เมื่อมีแรงดันไฟตรงผสม (AC + DC Composite True-RMS):
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; Vrms(total) = &radic;(Vdc<sup>2</sup> + Vrms(ac)<sup>2</sup>):</span>
+              <span id="step-math-total-rms">Vrms = &radic;(0<sup>2</sup> + 220<sup>2</sup>) = 220.00 V</span>
+            </div>
+
+            <div style="font-weight:700;color:var(--accent-rose);margin-top:0.8rem;margin-bottom:0.4rem;">
+              4. กำลังไฟฟ้าที่สูญเสียบนโหลด (Power Dissipation on RL):
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; กำลังไฟฟ้าเฉลี่ย (P = Vrms<sup>2</sup> / RL):</span>
+              <span id="step-math-power">P = (220)<sup>2</sup> / 100&Omega; = 484.00 W</span>
+            </div>
+            <div class="math-step-row">
+              <span class="math-step-desc">&bull; กระแสยังผล (Irms = Vrms / RL):</span>
+              <span id="step-math-current">Irms = 220V / 100&Omega; = 2.20 A</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: PHASOR & UNIT CIRCLE SINE GENERATION                    -->
+    <!-- ============================================================== -->
+    <section id="tab-phasor" class="tab-content">
+      <div class="glass-card">
+        <div class="card-title">
+          <div class="card-title-text">
+            <i class="fa-solid fa-compass" style="color:var(--accent-cyan);"></i>
+            วงกลมหนึ่งหน่วยและการกำเนิดคลื่นไซน์ (Phasor Vector &amp; Sine Wave Generation)
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge-pill badge-cyan" id="phasor-phase-status">In-Phase (0°)</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" style="height:380px;">
+          <canvas id="canvas-phasor-full" width="1160" height="380"></canvas>
+        </div>
+
+        <!-- Phasor Controls -->
+        <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          
+          <div>
+            <div class="control-group">
+              <div class="control-header">
+                <span>ความเร็วรอบการหมุนเชิงมุม (&omega; = 2&pi;f)</span>
+                <span class="control-val-badge" id="val-phasor-speed">1.0x (Normal)</span>
+              </div>
+              <input type="range" id="slider-phasor-speed" min="0.2" max="3.0" step="0.1" value="1.0" oninput="onPhasorParamChange()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <span>มุมต่างเฟสของ CH2 เทียบกับ CH1 (&theta;)</span>
+                <span class="control-val-badge" id="val-phasor-theta">+90.0&deg; (Leading)</span>
+              </div>
+              <input type="range" id="slider-phasor-theta" min="-180" max="180" step="5" value="90" oninput="onPhasorParamChange()">
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.4rem;">คีย์ลัดมุมเฟสสำคัญ (Standard Phase Angles):</div>
+            <div class="pill-group">
+              <button class="pill-btn" onclick="setPhasorAnglePreset(0)">0° (In-Phase ร่วมเฟส)</button>
+              <button class="pill-btn active" id="btn-phase-90" onclick="setPhasorAnglePreset(90)">+90° (นำหน้า Quadrature)</button>
+              <button class="pill-btn" onclick="setPhasorAnglePreset(-90)">-90° (ล้าหลัง)</button>
+              <button class="pill-btn" onclick="setPhasorAnglePreset(180)">180° (เฟสตรงข้าม Anti-phase)</button>
+            </div>
+
+            <div class="math-step-box" style="margin-top:0.4rem;padding:0.6rem 0.85rem;font-size:0.8rem;">
+              <div id="phasor-desc-box" style="color:var(--text-main);">
+                <strong>คำอธิบาย:</strong> เวกเตอร์สีทอง (CH1) คือสัญญาณอ้างอิง หมุนด้วยความเร็วเชิงมุม &omega; ในขณะที่เวกเตอร์สีฟ้า (CH2) มีมุมนำหน้าอยู่ +90&deg; ทำให้คลื่นไซน์สีฟ้าไปถึงจุดยอดก่อนสีทอง 1/4 คาบเวลา (Quadrant)
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 4: FOURIER SYNTHESIS & SPECTRUM                            -->
+    <!-- ============================================================== -->
+    <section id="tab-fourier" class="tab-content">
+      <div class="glass-card">
+        <div class="card-title">
+          <div class="card-title-text">
+            <i class="fa-solid fa-layer-group" style="color:var(--accent-purple);"></i>
+            การสังเคราะห์ฮาร์มอนิกฟูเรียร์ (Fourier Series Harmonics Synthesis &amp; Spectrum)
+          </div>
+          <div class="pill-group" style="margin-bottom:0;">
+            <button class="pill-btn active" id="btn-fourier-square" onclick="setFourierWave('square', this)">Square Wave</button>
+            <button class="pill-btn" id="btn-fourier-triangle" onclick="setFourierWave('triangle', this)">Triangle Wave</button>
+            <button class="pill-btn" id="btn-fourier-sawtooth" onclick="setFourierWave('sawtooth', this)">Sawtooth Wave</button>
+          </div>
+        </div>
+
+        <!-- Dual Canvas: Top Time Domain, Bottom Spectrum Analyzer -->
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:1rem;">
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.35rem;display:flex;justify-content:space-between;">
+              <span>แกนเวลา (Time Domain): การรวมคลื่นฮาร์มอนิกสะสม</span>
+              <span id="fourier-gibbs-note" style="color:var(--accent-amber);font-size:0.75rem;">Gibbs Phenomenon ~9%</span>
+            </div>
+            <div class="canvas-wrap" style="height:260px;">
+              <canvas id="canvas-fourier-time" width="660" height="260"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.35rem;">แกนความถี่ (Frequency Spectrum Analyzer):</div>
+            <div class="canvas-wrap" style="height:260px;">
+              <canvas id="canvas-fourier-freq" width="460" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+          <div style="flex:1;min-width:280px;">
+            <div class="control-header">
+              <span>จำนวนฮาร์มอนิกที่นำมาสังเคราะห์ (Number of Harmonics: N)</span>
+              <span class="control-val-badge" id="val-fourier-n" style="font-size:1rem;color:var(--accent-purple);">N = 5 ฮาร์มอนิก</span>
+            </div>
+            <input type="range" id="slider-fourier-n" min="1" max="25" step="1" value="5" oninput="onFourierParamChange()">
+          </div>
+
+          <div class="pill-group" style="margin-bottom:0;">
+            <button class="pill-btn" onclick="setFourierN(1)">N=1 (ไซน์บริสุทธิ์)</button>
+            <button class="pill-btn" onclick="setFourierN(3)">N=3</button>
+            <button class="pill-btn" onclick="setFourierN(7)">N=7</button>
+            <button class="pill-btn" onclick="setFourierN(15)">N=15</button>
+            <button class="pill-btn" onclick="setFourierN(25)">N=25 (ขอบคม)</button>
+          </div>
+        </div>
+
+        <!-- Mathematical Series Description -->
+        <div class="math-step-box" style="margin-top:0.85rem;">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.25rem;">อนุกรมฟูเรียร์ทางคณิตศาสตร์ (Mathematical Fourier Series):</div>
+          <div id="fourier-series-formula" style="color:var(--accent-cyan);font-size:0.9rem;line-height:1.6;">
+            v(t) = (4Vp/π) · [ sin(ωt) + (1/3)sin(3ωt) + (1/5)sin(5ωt) + (1/7)sin(7ωt) + (1/9)sin(9ωt) ]
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 5: AUDIO SYNTH & KNOWLEDGE QUIZ                            -->
+    <!-- ============================================================== -->
+    <section id="tab-audio-quiz" class="tab-content">
+      
+      <!-- Audio Synthesizer Banner -->
+      <div class="audio-synth-card">
+        <div>
+          <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:#ffffff;display:flex;align-items:center;gap:0.6rem;">
+            <i class="fa-solid fa-volume-high" style="color:var(--accent-cyan);"></i>
+            ห้องฟังเสียงโทนคลื่นสัญญาณจริง (Web Audio API Waveform Synthesizer)
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:0.25rem;">
+            สัมผัสความแตกต่างของเนื้อเสียง (Timbre) ของแต่ละรูปคลื่น: ไซน์ (ทึบมน), สี่เหลี่ยม (สากคม 8-bit), สามเหลี่ยม (นุ่มโปร่ง), ฟันเลื่อย (บาดคม)
+          </p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <div class="pill-group" style="margin-bottom:0;">
+            <button class="pill-btn active" id="btn-audio-sine" onclick="setAudioWave('sine', this)">Sine Tone</button>
+            <button class="pill-btn" id="btn-audio-square" onclick="setAudioWave('square', this)">Square Tone</button>
+            <button class="pill-btn" id="btn-audio-triangle" onclick="setAudioWave('triangle', this)">Triangle Tone</button>
+            <button class="pill-btn" id="btn-audio-sawtooth" onclick="setAudioWave('sawtooth', this)">Sawtooth Tone</button>
+          </div>
+          
+          <button class="audio-play-btn" id="btn-toggle-audio" onclick="toggleWebAudio()">
+            <i class="fa-solid fa-play" id="audio-icon"></i>
+            <span id="audio-text">เปิดฟังเสียงทดสอบ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Frequency Preset Bar for Audio -->
+      <div class="glass-card" style="padding:0.85rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+        <span style="font-size:0.82rem;color:var(--text-muted);">คีย์ลัดความถี่เสียงมาตรฐาน:</span>
+        <div class="pill-group" style="margin-bottom:0;">
+          <button class="pill-btn" onclick="setAudioFreqPreset(220)">A3 (220 Hz)</button>
+          <button class="pill-btn active" id="btn-audio-440" onclick="setAudioFreqPreset(440)">A4 (440 Hz มาตรฐานสากล)</button>
+          <button class="pill-btn" onclick="setAudioFreqPreset(1000)">1 kHz (สัญญาณทดสอบเทสต์โทน)</button>
+          <button class="pill-btn" onclick="setAudioFreqPreset(3000)">3 kHz (ย่านเสียงพูดไวต่อหูสูงสุด)</button>
+        </div>
+      </div>
+
+      <!-- 10-Question Knowledge Quiz -->
+      <div class="glass-card" style="margin-bottom:1.5rem;">
+        <div class="card-title">
+          <div class="card-title-text">
+            <i class="fa-solid fa-graduation-cap" style="color:var(--accent-emerald);"></i>
+            แบบทดสอบประเมินความรู้สัญญาณทางไฟฟ้าและอิเล็กทรอนิกส์ (10 ข้อ)
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.95rem;color:var(--accent-emerald);font-weight:700;">
+            คะแนนสะสม: <span id="quiz-score-val">0</span> / 10
+          </div>
+        </div>
+
+        <div id="quiz-container">
+          <!-- Questions dynamically injected via JS -->
+        </div>
+
+        <!-- Google Sheets Submit Bar -->
+        <div class="sheet-submit-wrap">
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;color:#ffffff;display:flex;align-items:center;gap:0.4rem;">
+                <i class="fa-solid fa-cloud-arrow-up" style="color:var(--accent-emerald);"></i>
+                บันทึกผลการทดสอบลง Google Sheets
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">
+                ส่งผลคะแนนเข้าสู่วงระบบการประเมินผลการเรียนรู้ของวิทยาลัย / มหาวิทยาลัย
+              </div>
+            </div>
+            <input type="text" id="input-student-name" class="input-field" placeholder="ชื่อ-นามสกุล นักศึกษา" style="width:220px;">
+            <input type="text" id="input-student-class" class="input-field" placeholder="รหัสนักศึกษา / ห้องเรียน" style="width:180px;">
+          </div>
+
+          <div style="display:flex;gap:0.75rem;">
+            <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
+            <button class="btn-submit" onclick="submitQuizToSheets()"><i class="fa-solid fa-paper-plane"></i> บันทึกผลสอบ</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div>สื่อการสอนและห้องปฏิบัติการจำลองเสมือนจริงวิศวกรรมอิเล็กทรอนิกส์ (Electrical &amp; Electronic Signals Interactive Lab)</div>
+    <div style="margin-top:0.35rem;color:var(--text-dim);font-size:0.75rem;">
+      มาตรฐานการพัฒนาสื่อดิจิทัลเพื่อการศึกษา • สถาปัตยกรรม Dark Glassmorphism • HTML5 Canvas Physics • Web Audio API • Google Apps Script Integration
+    </div>
+  </footer>
+
+  <!-- ============================================================== -->
+  <!-- JAVASCRIPT SIMULATION LOGIC & VECTOR ENGINES                   -->
+  <!-- ============================================================== -->
+  <script>
+    /* ============================================================== */
+    /* 1. STATE & GLOBAL CONFIGURATION                                */
+    /* ============================================================== */
+    const state = {
+      activeTab: 'tab-waveforms',
+      isRunning: true,
+      time: 0,
+      
+      // Tab 1: Waveforms Generator State
+      signal: {
+        type: 'sine', // sine, square, triangle, sawtooth, dc, halfrect, fullrect
+        freq: 1000.0,  // Hz
+        amp_vp: 5.0,  // V
+        offset_vdc: 0.0, // V
+        duty: 50.0,   // %
+        phase_deg: 0.0 // deg
+      },
+
+      // Tab 2: Math Solver State
+      calc: {
+        mode: 'from_vp', // from_vp, from_vrms, from_vpp
+        inputV: 311.13,  // V
+        freq: 50.0,      // Hz
+        vdc: 0.0,        // V
+        rl: 100.0        // Ohm
+      },
+
+      // Tab 3: Phasor Rotor State
+      phasor: {
+        speedMult: 1.0,
+        theta_deg: 90.0,
+        angle1: 0,
+        angle2: 0
+      },
+
+      // Tab 4: Fourier Synthesis State
+      fourier: {
+        wave: 'square', // square, triangle, sawtooth
+        numHarmonics: 5
+      },
+
+      // Tab 5: Web Audio API & Quiz
+      audio: {
+        isPlaying: false,
+        waveType: 'sine',
+        freq: 440,
+        ctx: null,
+        osc: null,
+        gainNode: null
+      },
+
+      quiz: {
+        score: 0,
+        answered: {}
+      }
+    };
+
+    /* ============================================================== */
+    /* 2. TAB SWITCHING SYSTEM                                        */
+    /* ============================================================== */
+    function switchTab(tabId, btn) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'tab-waveforms') {
+        updateWaveformView();
+      } else if (tabId === 'tab-math-solver') {
+        updateLiveMathSolver();
+      } else if (tabId === 'tab-phasor') {
+        drawPhasorFrame();
+      } else if (tabId === 'tab-fourier') {
+        drawFourierFrame();
+      }
+    }
+
+    /* ============================================================== */
+    /* 3. TAB 1: WAVEFORMS GENERATOR & MEASUREMENT OVERLAYS           */
+    /* ============================================================== */
+    function setWaveformType(type, btn) {
+      state.signal.type = type;
+      document.querySelectorAll('#tab-waveforms .pill-group .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      // Show/hide Duty Cycle slider for square
+      const grpDuty = document.getElementById('grp-duty-cycle');
+      if (grpDuty) {
+        grpDuty.style.display = (type === 'square') ? 'block' : 'none';
+      }
+
+      updateWaveformView();
+    }
+
+    function onSignalParamChange() {
+      state.signal.freq = parseFloat(document.getElementById('slider-freq').value);
+      state.signal.amp_vp = parseFloat(document.getElementById('slider-amp').value);
+      state.signal.offset_vdc = parseFloat(document.getElementById('slider-offset').value);
+      state.signal.duty = parseFloat(document.getElementById('slider-duty').value);
+      state.signal.phase_deg = parseFloat(document.getElementById('slider-phase').value);
+
+      // Update badge labels
+      const f = state.signal.freq;
+      document.getElementById('val-ctrl-freq').textContent = (f >= 1000) ? (f / 1000).toFixed(2) + ' kHz' : f.toFixed(0) + ' Hz';
+      document.getElementById('val-ctrl-amp').textContent = state.signal.amp_vp.toFixed(1) + ' V';
+      document.getElementById('val-ctrl-offset').textContent = (state.signal.offset_vdc >= 0 ? '+' : '') + state.signal.offset_vdc.toFixed(1) + ' V';
+      document.getElementById('val-ctrl-duty').textContent = state.signal.duty.toFixed(0) + ' %';
+      document.getElementById('val-ctrl-phase').textContent = (state.signal.phase_deg >= 0 ? '+' : '') + state.signal.phase_deg.toFixed(1) + '°';
+
+      // Update Mathematical Expression
+      const signOffset = state.signal.offset_vdc >= 0 ? '+' : '-';
+      const absOffset = Math.abs(state.signal.offset_vdc).toFixed(2);
+      const signPhase = state.signal.phase_deg >= 0 ? '+' : '-';
+      const absPhase = Math.abs(state.signal.phase_deg).toFixed(0);
+      const phaseTerm = state.signal.phase_deg !== 0 ? ` ${signPhase} ${absPhase}°` : '';
+
+      let expr = '';
+      if (state.signal.type === 'sine') {
+        expr = `v(t) = ${state.signal.amp_vp.toFixed(2)} · sin(2π · ${state.signal.freq.toFixed(0)} · t${phaseTerm}) ${signOffset} ${absOffset} V`;
+      } else if (state.signal.type === 'square') {
+        expr = `v(t) = Square(2π · ${state.signal.freq.toFixed(0)} · t, Duty=${state.signal.duty.toFixed(0)}%) · ${state.signal.amp_vp.toFixed(2)}V ${signOffset} ${absOffset} V`;
+      } else if (state.signal.type === 'triangle') {
+        expr = `v(t) = Triangle(2π · ${state.signal.freq.toFixed(0)} · t) · ${state.signal.amp_vp.toFixed(2)}V ${signOffset} ${absOffset} V`;
+      } else if (state.signal.type === 'sawtooth') {
+        expr = `v(t) = Sawtooth(2π · ${state.signal.freq.toFixed(0)} · t) · ${state.signal.amp_vp.toFixed(2)}V ${signOffset} ${absOffset} V`;
+      } else if (state.signal.type === 'dc') {
+        expr = `v(t) = V_DC = ${state.signal.offset_vdc.toFixed(2)} V (แรงดันไฟตรงบริสุทธิ์)`;
+      } else if (state.signal.type === 'halfrect') {
+        expr = `v(t) = Half-Wave Rectified (ยอดคลื่นบวกเฉพาะ 0 ถึง π) Vp = ${state.signal.amp_vp.toFixed(2)} V`;
+      } else if (state.signal.type === 'fullrect') {
+        expr = `v(t) = Full-Wave Rectified |sin(2π · ${state.signal.freq.toFixed(0)} · t)| Vp = ${state.signal.amp_vp.toFixed(2)} V`;
+      }
+      document.getElementById('wave-math-formula').textContent = expr;
+
+      updateWaveformView();
+    }
+
+    function toggleWaveformRun() {
+      state.isRunning = !state.isRunning;
+      const badge = document.getElementById('scope-status-badge');
+      const btnIcon = document.getElementById('icon-toggle-run');
+      const btnText = document.getElementById('text-toggle-run');
+
+      if (state.isRunning) {
+        badge.textContent = 'RUNNING';
+        badge.className = 'badge-pill badge-cyan';
+        btnIcon.className = 'fa-solid fa-pause';
+        btnText.textContent = 'หยุดภาพ';
+      } else {
+        badge.textContent = 'HOLD / STOP';
+        badge.className = 'badge-pill badge-amber';
+        btnIcon.className = 'fa-solid fa-play';
+        btnText.textContent = 'เริ่มต่อ';
+      }
+    }
+
+    function calculateSignalMetrics() {
+      const type = state.signal.type;
+      const vp = (type === 'dc') ? Math.abs(state.signal.offset_vdc) : state.signal.amp_vp;
+      const vdc = state.signal.offset_vdc;
+      const f = state.signal.freq;
+      const T = (f > 0) ? (1.0 / f) : 0;
+
+      let vpp = 0;
+      let vrms_ac = 0;
+      let vavg_ac = 0;
+      let kf = 1.0;
+      let ka = 1.0;
+
+      if (type === 'sine') {
+        vpp = 2 * vp;
+        vrms_ac = vp / Math.SQRT2;
+        vavg_ac = (2 * vp) / Math.PI;
+        kf = 1.111;
+        ka = 1.414;
+      } else if (type === 'square') {
+        vpp = 2 * vp;
+        vrms_ac = vp;
+        vavg_ac = vp;
+        kf = 1.0;
+        ka = 1.0;
+      } else if (type === 'triangle') {
+        vpp = 2 * vp;
+        vrms_ac = vp / Math.sqrt(3);
+        vavg_ac = vp / 2;
+        kf = 1.155;
+        ka = 1.732;
+      } else if (type === 'sawtooth') {
+        vpp = 2 * vp;
+        vrms_ac = vp / Math.sqrt(3);
+        vavg_ac = vp / 2;
+        kf = 1.155;
+        ka = 1.732;
+      } else if (type === 'dc') {
+        vpp = 0;
+        vrms_ac = 0;
+        vavg_ac = vp;
+        kf = 1.0;
+        ka = 1.0;
+      } else if (type === 'halfrect') {
+        vpp = vp;
+        vrms_ac = vp / 2.0;
+        vavg_ac = vp / Math.PI;
+        kf = 1.571;
+        ka = 2.0;
+      } else if (type === 'fullrect') {
+        vpp = vp;
+        vrms_ac = vp / Math.SQRT2;
+        vavg_ac = (2 * vp) / Math.PI;
+        kf = 1.111;
+        ka = 1.414;
+      }
+
+      // Total RMS with DC Offset: Vrms(total) = sqrt(Vdc^2 + Vrms_ac^2)
+      const vrms_total = Math.sqrt(vdc * vdc + vrms_ac * vrms_ac);
+      const vavg_total = vdc + vavg_ac;
+
+      return {
+        vp,
+        vpp,
+        vrms: vrms_total,
+        vavg: vavg_total,
+        T,
+        kf,
+        ka
+      };
+    }
+
+    function updateWaveformView() {
+      const m = calculateSignalMetrics();
+
+      document.getElementById('metric-vp').textContent = m.vp.toFixed(2) + ' V';
+      document.getElementById('metric-vpp').textContent = m.vpp.toFixed(2) + ' V';
+      document.getElementById('metric-vrms').textContent = m.vrms.toFixed(2) + ' V';
+      document.getElementById('metric-vavg').textContent = m.vavg.toFixed(2) + ' V';
+
+      const t_ms = m.T * 1000;
+      document.getElementById('metric-period').textContent = (t_ms >= 1) ? t_ms.toFixed(2) + ' ms' : (m.T * 1e6).toFixed(1) + ' µs';
+      document.getElementById('metric-factors').textContent = `${m.kf.toFixed(2)} / ${m.ka.toFixed(2)}`;
+
+      drawMainWaveformCanvas();
+    }
+
+    function drawMainWaveformCanvas() {
+      const canvas = document.getElementById('canvas-main-waveform');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Dark CRT Grid Background
+      ctx.fillStyle = '#020610'; ctx.fillRect(0, 0, W, H);
+
+      // Oscilloscope Grid Lines (10 Divs horizontal, 8 Divs vertical)
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)'; ctx.lineWidth = 1;
+      const dx = W / 10, dy = H / 8;
+      for (let x = 0; x <= W; x += dx) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += dy) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Center crosshair axis
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+
+      const midY = H / 2;
+      const vScale = (dy * 3.2) / 15.0; // 15V maximum scale maps to 3.2 divs
+      const t = state.time;
+
+      const sig = state.signal;
+      const type = sig.type;
+      const vp = sig.amp_vp;
+      const vdc = sig.offset_vdc;
+      const phaseRad = sig.phase_deg * (Math.PI / 180.0);
+      const cycles = 2.5; // Show 2.5 cycles across width
+
+      // 2. Plot Dynamic Waveform (Golden Amber Glow)
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let px = 0; px < W; px++) {
+        const theta = (px / W) * (cycles * 2 * Math.PI) + t + phaseRad;
+        let v = 0;
+
+        if (type === 'sine') {
+          v = vp * Math.sin(theta);
+        } else if (type === 'square') {
+          const modTheta = (theta % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          const dutyRatio = (sig.duty / 100.0) * (2 * Math.PI);
+          v = (modTheta < dutyRatio) ? vp : -vp;
+        } else if (type === 'triangle') {
+          const modTheta = (theta % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          if (modTheta < Math.PI) {
+            v = -vp + (2 * vp / Math.PI) * modTheta;
+          } else {
+            v = vp - (2 * vp / Math.PI) * (modTheta - Math.PI);
+          }
+        } else if (type === 'sawtooth') {
+          const modTheta = (theta % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+          v = -vp + (2 * vp / (2 * Math.PI)) * modTheta;
+        } else if (type === 'dc') {
+          v = 0;
+        } else if (type === 'halfrect') {
+          const s = Math.sin(theta);
+          v = (s > 0) ? vp * s : 0;
+        } else if (type === 'fullrect') {
+          v = vp * Math.abs(Math.sin(theta));
+        }
+
+        const vTotal = v + vdc;
+        const py = midY - vTotal * vScale;
+
+        if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // 3. Draw Parameter Measurement Overlays
+      const showVp = document.getElementById('chk-show-vp')?.checked;
+      const showVpp = document.getElementById('chk-show-vpp')?.checked;
+      const showVrms = document.getElementById('chk-show-vrms')?.checked;
+      const showVavg = document.getElementById('chk-show-vavg')?.checked;
+      const showVdc = document.getElementById('chk-show-vdc')?.checked;
+      const showPeriod = document.getElementById('chk-show-period')?.checked;
+
+      const yOffsetCenter = midY - vdc * vScale;
+
+      // DC Offset Line (Amber)
+      if (showVdc && (vdc !== 0 || type === 'dc')) {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(0, yOffsetCenter); ctx.lineTo(W, yOffsetCenter); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#f59e0b'; ctx.textAlign = 'right';
+        ctx.fillText(`Vdc = ${vdc.toFixed(1)}V`, W - 15, yOffsetCenter - 5);
+      }
+
+      // Peak Lines (Green)
+      if (showVp && type !== 'dc') {
+        const yTop = yOffsetCenter - vp * vScale;
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(W, yTop); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left';
+        ctx.fillText(`+Vp = +${vp.toFixed(1)}V`, 15, yTop - 5);
+      }
+
+      // RMS Line (Cyan)
+      if (showVrms && type !== 'dc') {
+        const m = calculateSignalMetrics();
+        const yRms = midY - m.vrms * vScale;
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.7)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(0, yRms); ctx.lineTo(W, yRms); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#06b6d4'; ctx.textAlign = 'left';
+        ctx.fillText(`Vrms = ${m.vrms.toFixed(2)}V`, 150, yRms - 5);
+      }
+
+      // Average Line (Purple)
+      if (showVavg && type !== 'dc') {
+        const m = calculateSignalMetrics();
+        const yAvg = midY - m.vavg * vScale;
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.7)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+        ctx.beginPath(); ctx.moveTo(0, yAvg); ctx.lineTo(W, yAvg); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#c084fc'; ctx.textAlign = 'left';
+        ctx.fillText(`Vavg = ${m.vavg.toFixed(2)}V`, 300, yAvg - 5);
+      }
+
+      // Peak-to-Peak Double-headed Arrow (Cyan)
+      if (showVpp && type !== 'dc') {
+        const ax = W - 70;
+        const yTop = yOffsetCenter - vp * vScale;
+        const yBot = (type === 'halfrect' || type === 'fullrect') ? yOffsetCenter : (yOffsetCenter + vp * vScale);
+
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ax, yTop); ctx.lineTo(ax, yBot); ctx.stroke();
+        // Arrow heads
+        drawArrowHead(ctx, ax, yTop, 'up', '#06b6d4');
+        drawArrowHead(ctx, ax, yBot, 'down', '#06b6d4');
+
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#06b6d4'; ctx.textAlign = 'right';
+        ctx.fillText(`Vp-p`, ax - 8, (yTop + yBot) / 2 + 3);
+      }
+
+      // Period Indicator (Rose)
+      if (showPeriod && type !== 'dc') {
+        const waveWidth = W / cycles;
+        const px1 = W * 0.2;
+        const px2 = px1 + waveWidth;
+        const py = H - 25;
+
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px1, py); ctx.lineTo(px2, py); ctx.stroke();
+        drawArrowHead(ctx, px1, py, 'left', '#f43f5e');
+        drawArrowHead(ctx, px2, py, 'right', '#f43f5e');
+
+        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#f43f5e'; ctx.textAlign = 'center';
+        const t_ms = (1.0 / sig.freq) * 1000;
+        ctx.fillText(`T = ${t_ms >= 1 ? t_ms.toFixed(2) + ' ms' : ((1.0 / sig.freq) * 1e6).toFixed(0) + ' µs'}`, (px1 + px2) / 2, py - 6);
+      }
+    }
+
+    function drawArrowHead(ctx, x, y, dir, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = 4.5;
+      if (dir === 'up') {
+        ctx.moveTo(x, y); ctx.lineTo(x - s, y + s * 1.5); ctx.lineTo(x + s, y + s * 1.5);
+      } else if (dir === 'down') {
+        ctx.moveTo(x, y); ctx.lineTo(x - s, y - s * 1.5); ctx.lineTo(x + s, y - s * 1.5);
+      } else if (dir === 'left') {
+        ctx.moveTo(x, y); ctx.lineTo(x + s * 1.5, y - s); ctx.lineTo(x + s * 1.5, y + s);
+      } else if (dir === 'right') {
+        ctx.moveTo(x, y); ctx.lineTo(x - s * 1.5, y - s); ctx.lineTo(x - s * 1.5, y + s);
+      }
+      ctx.fill();
+    }
+
+    /* ============================================================== */
+    /* 4. TAB 2: SIGNAL MATH SOLVER LAB                               */
+    /* ============================================================== */
+    function setCalcMode(mode, btn) {
+      state.calc.mode = mode;
+      document.querySelectorAll('#tab-math-solver .pill-group .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const label = document.getElementById('label-calc-input-v');
+      if (mode === 'from_vp') label.innerHTML = 'แรงดันยอด (Peak Voltage: V<sub>p</sub>)';
+      else if (mode === 'from_vrms') label.innerHTML = 'แรงดันยังผล (RMS Voltage: V<sub>rms</sub>)';
+      else if (mode === 'from_vpp') label.innerHTML = 'แรงดันยอดถึงยอด (Peak-to-Peak: V<sub>p-p</sub>)';
+
+      updateLiveMathSolver();
+    }
+
+    function applyCalcPreset(preset) {
+      if (preset === 'mains_220') {
+        setCalcMode('from_vrms', document.getElementById('btn-calc-mode-vrms'));
+        document.getElementById('slider-calc-v').value = 220;
+        document.getElementById('slider-calc-f').value = 50;
+        document.getElementById('slider-calc-vdc').value = 0;
+        document.getElementById('slider-calc-rl').value = 100;
+      } else if (preset === 'mains_110') {
+        setCalcMode('from_vrms', document.getElementById('btn-calc-mode-vrms'));
+        document.getElementById('slider-calc-v').value = 110;
+        document.getElementById('slider-calc-f').value = 60;
+        document.getElementById('slider-calc-vdc').value = 0;
+        document.getElementById('slider-calc-rl').value = 100;
+      } else if (preset === 'ttl_5v') {
+        setCalcMode('from_vp', document.getElementById('btn-calc-mode-vp'));
+        document.getElementById('slider-calc-v').value = 5;
+        document.getElementById('slider-calc-f').value = 1000;
+        document.getElementById('slider-calc-vdc').value = 0;
+        document.getElementById('slider-calc-rl').value = 1000;
+      } else if (preset === 'audio_line') {
+        setCalcMode('from_vrms', document.getElementById('btn-calc-mode-vrms'));
+        document.getElementById('slider-calc-v').value = 1;
+        document.getElementById('slider-calc-f').value = 1000;
+        document.getElementById('slider-calc-vdc').value = 0;
+        document.getElementById('slider-calc-rl').value = 600;
+      }
+      updateLiveMathSolver();
+    }
+
+    function updateLiveMathSolver() {
+      const inputV = parseFloat(document.getElementById('slider-calc-v').value);
+      const f = parseFloat(document.getElementById('slider-calc-f').value);
+      const vdc = parseFloat(document.getElementById('slider-calc-vdc').value);
+      const rl = parseFloat(document.getElementById('slider-calc-rl').value);
+
+      document.getElementById('val-calc-input-v').textContent = inputV.toFixed(1) + ' V';
+      document.getElementById('val-calc-f').textContent = (f >= 1000) ? (f / 1000).toFixed(2) + ' kHz' : f.toFixed(0) + ' Hz';
+      document.getElementById('val-calc-vdc').textContent = (vdc >= 0 ? '+' : '') + vdc.toFixed(1) + ' V';
+      document.getElementById('val-calc-rl').textContent = rl.toFixed(0) + ' Ω';
+
+      // Conversions based on mode for Sine Wave
+      let vp = 0, vrms_ac = 0, vpp = 0, vavg_ac = 0;
+      const mode = state.calc.mode;
+
+      if (mode === 'from_vp') {
+        vp = inputV;
+        vrms_ac = vp / Math.SQRT2;
+        vpp = 2 * vp;
+        vavg_ac = (2 * vp) / Math.PI;
+      } else if (mode === 'from_vrms') {
+        vrms_ac = inputV;
+        vp = vrms_ac * Math.SQRT2;
+        vpp = 2 * vp;
+        vavg_ac = (2 * vp) / Math.PI;
+      } else if (mode === 'from_vpp') {
+        vpp = inputV;
+        vp = vpp / 2;
+        vrms_ac = vp / Math.SQRT2;
+        vavg_ac = (2 * vp) / Math.PI;
+      }
+
+      // Time & Frequency
+      const T = 1.0 / f;
+      const omega = 2 * Math.PI * f;
+      const c = 299792458; // m/s
+      const lambda_m = c / f;
+
+      // Composite True-RMS & Power
+      const vrms_total = Math.sqrt(vdc * vdc + vrms_ac * vrms_ac);
+      const power = (vrms_total * vrms_total) / rl;
+      const current = vrms_total / rl;
+
+      // Update Solvers DOM
+      const t_ms = T * 1000;
+      document.getElementById('step-math-t').innerHTML = `T = 1 / ${f.toFixed(1)} Hz = <strong>${t_ms >= 1 ? t_ms.toFixed(2) + ' ms' : (T * 1e6).toFixed(1) + ' µs'}</strong>`;
+      document.getElementById('step-math-omega').innerHTML = `&omega; = 2&pi; &times; ${f.toFixed(1)} = <strong>${omega.toFixed(2)} rad/s</strong>`;
+      
+      const lambda_km = lambda_m / 1000;
+      document.getElementById('step-math-lambda').innerHTML = `&lambda; = c / f = <strong>${lambda_km >= 1 ? lambda_km.toLocaleString('en-US', {maximumFractionDigits:1}) + ' km' : lambda_m.toFixed(1) + ' m'}</strong>`;
+
+      document.getElementById('step-math-vrms').innerHTML = `Vrms = Vp / &radic;2 = ${vp.toFixed(2)} / 1.414 = <strong>${vrms_ac.toFixed(2)} V</strong>`;
+      document.getElementById('step-math-vpp').innerHTML = `Vp-p = 2 &times; Vp = 2 &times; ${vp.toFixed(2)} = <strong>${vpp.toFixed(2)} V</strong>`;
+      document.getElementById('step-math-vavg').innerHTML = `Vavg = 2Vp / &pi; = 2(${vp.toFixed(2)}) / &pi; = <strong>${vavg_ac.toFixed(2)} V</strong>`;
+
+      document.getElementById('step-math-total-rms').innerHTML = `Vrms(total) = &radic;(${vdc.toFixed(1)}<sup>2</sup> + ${vrms_ac.toFixed(1)}<sup>2</sup>) = <strong>${vrms_total.toFixed(2)} V</strong>`;
+      document.getElementById('step-math-power').innerHTML = `P = (${vrms_total.toFixed(1)})<sup>2</sup> / ${rl.toFixed(0)}&Omega; = <strong>${power >= 1000 ? (power/1000).toFixed(2) + ' kW' : power.toFixed(2) + ' W'}</strong>`;
+      document.getElementById('step-math-current').innerHTML = `Irms = ${vrms_total.toFixed(1)}V / ${rl.toFixed(0)}&Omega; = <strong>${current.toFixed(3)} A</strong> (${(current * 1000).toFixed(1)} mA)`;
+    }
+
+    /* ============================================================== */
+    /* 5. TAB 3: PHASOR ROTOR & UNIT CIRCLE SINE GENERATION           */
+    /* ============================================================== */
+    function onPhasorParamChange() {
+      state.phasor.speedMult = parseFloat(document.getElementById('slider-phasor-speed').value);
+      state.phasor.theta_deg = parseFloat(document.getElementById('slider-phasor-theta').value);
+
+      document.getElementById('val-phasor-speed').textContent = state.phasor.speedMult.toFixed(1) + 'x';
+      
+      const th = state.phasor.theta_deg;
+      let tag = '';
+      if (th > 0) tag = `+${th.toFixed(1)}° (Leading นำหน้า)`;
+      else if (th < 0) tag = `${th.toFixed(1)}° (Lagging ล้าหลัง)`;
+      else tag = `0.0° (In-Phase ร่วมเฟส)`;
+      document.getElementById('val-phasor-theta').textContent = tag;
+
+      const badge = document.getElementById('phasor-phase-status');
+      if (badge) {
+        let statusText = 'In-Phase (0°)';
+        if (th === 180 || th === -180) statusText = 'Anti-Phase (180°)';
+        else if (th > 0) statusText = `Leading (+${th.toFixed(0)}°)`;
+        else if (th < 0) statusText = `Lagging (${th.toFixed(0)}°)`;
+        badge.textContent = statusText;
+      }
+
+      // Description
+      const desc = document.getElementById('phasor-desc-box');
+      if (desc) {
+        let phaseAnalysis = '';
+        if (th > 0) {
+          phaseAnalysis = `สัญญาณสีฟ้า (CH2) <strong>นำหน้า (Leading)</strong> สัญญาณสีทอง (CH1) อยู่ <strong>+${th.toFixed(0)}°</strong> ทำให้คลื่นสีฟ้าเดินทางถึงยอดคลื่นก่อน`;
+        } else if (th < 0) {
+          phaseAnalysis = `สัญญาณสีฟ้า (CH2) <strong>ล้าหลัง (Lagging)</strong> สัญญาณสีทอง (CH1) อยู่ <strong>${th.toFixed(0)}°</strong> ทำให้คลื่นสีฟ้าตามหลังคลื่นสีทอง`;
+        } else {
+          phaseAnalysis = `ทั้งสองสัญญาณมีมุมเฟสตรงกันพอดี <strong>(In-Phase 0°)</strong> ขึ้นสู่ยอดคลื่นพร้อมกัน`;
+        }
+        desc.innerHTML = `<strong>การวิเคราะห์:</strong> ${phaseAnalysis}`;
+      }
+    }
+
+    function setPhasorAnglePreset(ang) {
+      document.getElementById('slider-phasor-theta').value = ang;
+      onPhasorParamChange();
+    }
+
+    function drawPhasorFrame() {
+      const canvas = document.getElementById('canvas-phasor-full');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.fillStyle = '#020610'; ctx.fillRect(0, 0, W, H);
+
+      const radius = 105;
+      const cx = 175, cy = H / 2;
+
+      // 1. Left Unit Circle & Phasor Plane
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - radius - 30, cy); ctx.lineTo(cx + radius + 30, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - radius - 30); ctx.lineTo(cx, cy + radius + 30); ctx.stroke();
+
+      // Outer Circle
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.35)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+
+      // Labels on axes
+      ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+      ctx.fillText('+Re (Cos)', cx + radius + 20, cy + 15);
+      ctx.fillText('+Im (Sin)', cx, cy - radius - 15);
+
+      const a1 = state.phasor.angle1;
+      const a2 = state.phasor.angle2;
+
+      // Vector 1 (Golden Amber - CH1 Reference)
+      const x1 = cx + radius * Math.cos(a1);
+      const y1 = cy - radius * Math.sin(a1);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.stroke();
+      drawPhasorHead(ctx, cx, cy, x1, y1, '#f59e0b');
+
+      // Vector 2 (Electric Cyan - CH2 Shifted)
+      const x2 = cx + radius * Math.cos(a2);
+      const y2 = cy - radius * Math.sin(a2);
+      ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+      drawPhasorHead(ctx, cx, cy, x2, y2, '#06b6d4');
+
+      // 2. Center Divider
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(330, 20); ctx.lineTo(330, H - 20); ctx.stroke();
+
+      // 3. Right Time Domain Screen
+      const timeStart = 370, timeEnd = W - 30;
+      const timeWidth = timeEnd - timeStart;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(timeStart, cy); ctx.lineTo(timeEnd, cy); ctx.stroke();
+
+      // Wave CH1 (Amber)
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let px = timeStart; px <= timeEnd; px++) {
+        const norm = (px - timeStart) / timeWidth;
+        const waveAngle = a1 - norm * (Math.PI * 3.5);
+        const wy = cy - radius * Math.sin(waveAngle);
+        if (px === timeStart) ctx.moveTo(px, wy); else ctx.lineTo(px, wy);
+      }
+      ctx.stroke();
+
+      // Wave CH2 (Cyan)
+      ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let px = timeStart; px <= timeEnd; px++) {
+        const norm = (px - timeStart) / timeWidth;
+        const waveAngle = a2 - norm * (Math.PI * 3.5);
+        const wy = cy - radius * Math.sin(waveAngle);
+        if (px === timeStart) ctx.moveTo(px, wy); else ctx.lineTo(px, wy);
+      }
+      ctx.stroke();
+
+      // 4. Projection Lines from Phasor tips to Sine start
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(timeStart, y1); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(6, 182, 212, 0.6)';
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(timeStart, y2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point Dots at tips
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(timeStart, y1, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(timeStart, y2, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // Labels on Right Canvas
+      ctx.font = 'bold 11px JetBrains Mono'; ctx.fillStyle = '#f59e0b'; ctx.textAlign = 'right';
+      ctx.fillText('CH1: V1(t) = Vp · sin(ωt)', timeEnd, 35);
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillText(`CH2: V2(t) = Vp · sin(ωt + ${state.phasor.theta_deg.toFixed(0)}°)`, timeEnd, 55);
+    }
+
+    function drawPhasorHead(ctx, fromX, fromY, toX, toY, color) {
+      const headLen = 12;
+      const dx = toX - fromX, dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.fill();
+    }
+
+    /* ============================================================== */
+    /* 6. TAB 4: FOURIER SYNTHESIS & SPECTRUM ENGINE                  */
+    /* ============================================================== */
+    function setFourierWave(wave, btn) {
+      state.fourier.wave = wave;
+      document.querySelectorAll('#tab-fourier .pill-group .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const formula = document.getElementById('fourier-series-formula');
+      const gibbs = document.getElementById('fourier-gibbs-note');
+      if (wave === 'square') {
+        formula.innerHTML = `v(t) = (4V<sub>p</sub>/&pi;) &middot; [ sin(&omega;t) + (1/3)sin(3&omega;t) + (1/5)sin(5&omega;t) + (1/7)sin(7&omega;t) + ... + (1/n)sin(n&omega;t) ] (เฉพาะฮาร์มอนิกคี่)`;
+        gibbs.style.display = 'inline';
+      } else if (wave === 'triangle') {
+        formula.innerHTML = `v(t) = (8V<sub>p</sub>/&pi;<sup>2</sup>) &middot; [ sin(&omega;t) &minus; (1/9)sin(3&omega;t) + (1/25)sin(5&omega;t) &minus; (1/49)sin(7&omega;t) + ... ] (ฮาร์มอนิกคี่ลดลงด้วย 1/n<sup>2</sup>)`;
+        gibbs.style.display = 'none';
+      } else if (wave === 'sawtooth') {
+        formula.innerHTML = `v(t) = (2V<sub>p</sub>/&pi;) &middot; [ sin(&omega;t) &minus; (1/2)sin(2&omega;t) + (1/3)sin(3&omega;t) &minus; (1/4)sin(4&omega;t) + ... ] (มีทั้งฮาร์มอนิกคู่และคี่)`;
+        gibbs.style.display = 'inline';
+      }
+
+      drawFourierFrame();
+    }
+
+    function onFourierParamChange() {
+      state.fourier.numHarmonics = parseInt(document.getElementById('slider-fourier-n').value);
+      document.getElementById('val-fourier-n').textContent = `N = ${state.fourier.numHarmonics} ฮาร์มอนิก`;
+      drawFourierFrame();
+    }
+
+    function setFourierN(n) {
+      document.getElementById('slider-fourier-n').value = n;
+      onFourierParamChange();
+    }
+
+    function drawFourierFrame() {
+      const cTime = document.getElementById('canvas-fourier-time');
+      const cFreq = document.getElementById('canvas-fourier-freq');
+      if (!cTime || !cFreq) return;
+
+      const ctxT = cTime.getContext('2d');
+      const ctxF = cFreq.getContext('2d');
+      const WT = cTime.width, HT = cTime.height;
+      const WF = cFreq.width, HF = cFreq.height;
+
+      ctxT.clearRect(0, 0, WT, HT);
+      ctxF.clearRect(0, 0, WF, HF);
+
+      ctxT.fillStyle = '#020610'; ctxT.fillRect(0, 0, WT, HT);
+      ctxF.fillStyle = '#020610'; ctxF.fillRect(0, 0, WF, HF);
+
+      // Grid for Time Domain
+      ctxT.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctxT.lineWidth = 1;
+      ctxT.beginPath(); ctxT.moveTo(0, HT / 2); ctxT.lineTo(WT, HT / 2); ctxT.stroke();
+
+      const N = state.fourier.numHarmonics;
+      const wave = state.fourier.wave;
+      const amp = 85;
+
+      // 1. Draw Synthesized Waveform (Purple Gradient Glow)
+      ctxT.strokeStyle = '#a855f7'; ctxT.lineWidth = 2.6; ctxT.beginPath();
+      for (let px = 0; px < WT; px++) {
+        const theta = (px / WT) * (Math.PI * 4); // 2 cycles
+        let sum = 0;
+
+        for (let i = 1; i <= N; i++) {
+          if (wave === 'square') {
+            const n = 2 * i - 1; // odd
+            sum += (4 / (Math.PI * n)) * Math.sin(n * theta);
+          } else if (wave === 'triangle') {
+            const n = 2 * i - 1;
+            const sign = (i % 2 === 1) ? 1 : -1;
+            sum += (sign * (8 / (Math.PI * Math.PI * n * n))) * Math.sin(n * theta);
+          } else if (wave === 'sawtooth') {
+            const n = i;
+            const sign = (i % 2 === 1) ? 1 : -1;
+            sum += (sign * (2 / (Math.PI * n))) * Math.sin(n * theta);
+          }
+        }
+
+        const py = HT / 2 - sum * amp;
+        if (px === 0) ctxT.moveTo(px, py); else ctxT.lineTo(px, py);
+      }
+      ctxT.stroke();
+
+      // 2. Draw Frequency Spectrum Bar Chart (Cyan Bars)
+      ctxF.strokeStyle = 'rgba(255, 255, 255, 0.12)'; ctxF.lineWidth = 1;
+      ctxF.beginPath(); ctxF.moveTo(30, HF - 35); ctxF.lineTo(WF - 20, HF - 35); ctxF.stroke();
+
+      const numBars = Math.min(N, 12);
+      const barW = (WF - 60) / numBars;
+
+      for (let i = 1; i <= numBars; i++) {
+        let mag = 0;
+        let label = '';
+        if (wave === 'square') {
+          const n = 2 * i - 1;
+          mag = 4 / (Math.PI * n);
+          label = `${n}f`;
+        } else if (wave === 'triangle') {
+          const n = 2 * i - 1;
+          mag = 8 / (Math.PI * Math.PI * n * n);
+          label = `${n}f`;
+        } else if (wave === 'sawtooth') {
+          const n = i;
+          mag = 2 / (Math.PI * n);
+          label = `${n}f`;
+        }
+
+        const barH = (mag / 1.3) * (HF - 70);
+        const bx = 35 + (i - 1) * barW;
+        const by = HF - 35 - barH;
+
+        // Bar Fill
+        ctxF.fillStyle = 'rgba(6, 182, 212, 0.65)';
+        ctxF.fillRect(bx + 4, by, barW - 8, barH);
+        ctxF.strokeStyle = '#06b6d4'; ctxF.lineWidth = 1.2;
+        ctxF.strokeRect(bx + 4, by, barW - 8, barH);
+
+        // Labels
+        ctxF.font = 'bold 9px JetBrains Mono'; ctxF.fillStyle = '#94a3b8'; ctxF.textAlign = 'center';
+        ctxF.fillText(label, bx + barW / 2, HF - 20);
+        ctxF.fillStyle = '#38bdf8';
+        ctxF.fillText(mag.toFixed(2), bx + barW / 2, by - 5);
+      }
+    }
+
+    /* ============================================================== */
+    /* 7. TAB 5: WEB AUDIO API WAVE SYNTHESIZER                       */
+    /* ============================================================== */
+    function setAudioWave(type, btn) {
+      state.audio.waveType = type;
+      document.querySelectorAll('#tab-audio-quiz .audio-synth-card .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (state.audio.isPlaying && state.audio.osc) {
+        state.audio.osc.type = type;
+      }
+    }
+
+    function setAudioFreqPreset(f, btn) {
+      state.audio.freq = f;
+      document.querySelectorAll('#tab-audio-quiz .pill-group .pill-btn').forEach(b => {
+        if (b.id && b.id.startsWith('btn-audio-')) b.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+
+      if (state.audio.isPlaying && state.audio.osc) {
+        state.audio.osc.frequency.setValueAtTime(f, state.audio.ctx.currentTime);
+      }
+    }
+
+    function toggleWebAudio() {
+      if (state.audio.isPlaying) {
+        stopWebAudio();
+      } else {
+        startWebAudio();
+      }
+    }
+
+    function startWebAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!state.audio.ctx) {
+          state.audio.ctx = new AudioCtx();
+        }
+        if (state.audio.ctx.state === 'suspended') {
+          state.audio.ctx.resume();
+        }
+
+        const ctx = state.audio.ctx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = state.audio.waveType;
+        osc.frequency.setValueAtTime(state.audio.freq, ctx.currentTime);
+
+        gain.gain.setValueAtTime(0.12, ctx.currentTime); // Safe volume level
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+
+        state.audio.osc = osc;
+        state.audio.gainNode = gain;
+        state.audio.isPlaying = true;
+
+        document.getElementById('audio-icon').className = 'fa-solid fa-stop';
+        document.getElementById('audio-text').textContent = 'หยุดเสียง';
+        document.getElementById('btn-toggle-audio').classList.add('playing');
+      } catch (e) {
+        alert('Web Audio API ไม่สามารถเริ่มทำงานได้: ' + e);
+      }
+    }
+
+    function stopWebAudio() {
+      if (state.audio.osc) {
+        try { state.audio.osc.stop(); } catch (e) {}
+        state.audio.osc.disconnect();
+        state.audio.osc = null;
+      }
+      state.audio.isPlaying = false;
+      document.getElementById('audio-icon').className = 'fa-solid fa-play';
+      document.getElementById('audio-text').textContent = 'เปิดฟังเสียงทดสอบ';
+      document.getElementById('btn-toggle-audio').classList.remove('playing');
+    }
+
+    /* ============================================================== */
+    /* 8. 10-QUESTION KNOWLEDGE QUIZ & GOOGLE SHEETS                  */
+    /* ============================================================== */
+    const QUIZ_DATA = [
+      {
+        q: "1. คลื่นไซน์มีคาบเวลา (Period: T) เท่ากับ 20 ms สัญญาณนี้มีความถี่ (Frequency: f) เท่าใด?",
+        options: ["20 Hz", "50 Hz", "100 Hz", "500 Hz"],
+        ans: 1,
+        exp: "ความถี่ f = 1 / T = 1 / (20 × 10⁻³ s) = 50 Hz (ซึ่งตรงกับความถี่ระบบไฟฟ้ากระแสสลับไฟบ้านในประเทศไทย)"
+      },
+      {
+        q: "2. ไฟฟ้ากระแสสลับ 220V RMS ที่ใช้ตามบ้านเรือน มีแรงดันยอดคลื่นสูงสุด (Peak Voltage: Vp) ประมาณกี่โวลต์?",
+        options: ["220 V", "311 V", "440 V", "622 V"],
+        ans: 1,
+        exp: "สำหรับคลื่นไซน์ Vp = Vrms × √2 ≈ 220 × 1.414 = 311.13 V (และมียอดถึงยอด Vp-p เท่ากับ 622 V)"
+      },
+      {
+        q: "3. แรงดันยอดถึงยอด (Peak-to-Peak: Vp-p) ของคลื่นไซน์ที่มีแอมพลิจูด Vp = 10 V มีค่าเท่าใด?",
+        options: ["5 V", "10 V", "14.14 V", "20 V"],
+        ans: 3,
+        exp: "Vp-p คือระยะห่างจากยอดบวกสูงสุดถึงยอดลบต่ำสุด Vp-p = 2 × Vp = 2 × 10 = 20 V"
+      },
+      {
+        q: "4. รูปคลื่นชนิดใดมีค่า Crest Factor (ka = Vp / Vrms) เท่ากับ 1.000 พอดี?",
+        options: ["Sine Wave", "Square Wave", "Triangle Wave", "Sawtooth Wave"],
+        ans: 1,
+        exp: "Square Wave (คลื่นสี่เหลี่ยมสมมาตร) มีแอมพลิจูดเต็มตลอดทั้งคาบ ทำให้ Vrms = Vp ดังนั้น Crest Factor จึงเท่ากับ 1.000"
+      },
+      {
+        q: "5. ค่าแรงดันประสิทธิผล (Vrms) ของคลื่นไซน์ สัมพันธ์กับค่าแรงดันเฉลี่ยครึ่งคาบ (Vavg) ผ่านค่า Form Factor (kf) เท่าใด?",
+        options: ["0.707", "1.000", "1.111", "1.414"],
+        ans: 2,
+        exp: "Form Factor kf = Vrms / Vavg = (Vp / √2) / (2Vp / π) = π / (2√2) ≈ 1.111"
+      },
+      {
+        q: "6. คลื่นสี่เหลี่ยมมีคาบเวลา T = 10 ms และมีช่วงติดบวก (Ton) กว้าง 3 ms ค่า Duty Cycle (D) มีค่าเท่าใด?",
+        options: ["3 %", "15 %", "30 %", "70 %"],
+        ans: 2,
+        exp: "Duty Cycle D = (Ton / T) × 100% = (3 ms / 10 ms) × 100% = 30%"
+      },
+      {
+        q: "7. สัญญาณประกอบด้วยไฟตรง Vdc = 3V รวมกับไฟสลับรูปคลื่นไซน์ Vrms(ac) = 4V ค่า True-RMS รวมมีค่าเท่าใด?",
+        options: ["5.0 V", "7.0 V", "1.0 V", "12.0 V"],
+        ans: 0,
+        exp: "Vrms(total) = √(Vdc² + Vrms(ac)²) = √(3² + 4²) = √(9 + 16) = √25 = 5.0 V"
+      },
+      {
+        q: "8. สัญญาณ CH2 มีสมการ v2(t) = Vp · sin(ωt + 90°) เทียบกับ CH1: v1(t) = Vp · sin(ωt) สัญญาณ CH2 มีลักษณะเฟสอย่างไร?",
+        options: ["มีเฟสตรงกัน (In-Phase)", "เฟสล้าหลัง CH1 อยู่ 90° (Lagging)", "เฟสนำหน้า CH1 อยู่ 90° (Leading)", "เฟสตรงข้ามกัน 180°"],
+        ans: 2,
+        exp: "เครื่องหมาย +90° แสดงว่า CH2 มีเฟสนำหน้า (Leading) CH1 อยู่ 90° (หรือทำมุม Quadrature)"
+      },
+      {
+        q: "9. ตามทฤษฎีอนุกรมฟูเรียร์ (Fourier Series) คลื่นสี่เหลี่ยมสมมาตรประกอบขึ้นจากฮาร์มอนิกประเภทใด?",
+        options: ["ฮาร์มอนิกคู่ทั้งหมด (2f, 4f, 6f...)", "ฮาร์มอนิกคี่ทั้งหมด (f, 3f, 5f, 7f...)", "ฮาร์มอนิกสุ่ม", "เฉพาะความถี่มูลฐานตัวเดียว"],
+        ans: 1,
+        exp: "คลื่นสี่เหลี่ยมสมมาตรมีคุณสมบัติ Half-wave Symmetry จึงประกอบด้วยฮาร์มอนิกคี่ (Odd Harmonics: f, 3f, 5f, 7f...) เท่านั้น"
+      },
+      {
+        q: "10. ความถี่เชิงมุม (Angular Frequency: ω) มีหน่วยและสูตรความสัมพันธ์กับความถี่ f อย่างไร?",
+        options: ["rad/s และ ω = 2πf", "Hz และ ω = 2π / f", "m/s และ ω = f / λ", "Deg/s และ ω = 360 / f"],
+        ans: 0,
+        exp: "ω มีหน่วยเป็นเรเดียนต่อวินาที (rad/s) และคำนวณจากสูตร ω = 2πf"
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      QUIZ_DATA.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-question-card';
+
+        let optsHtml = '';
+        item.options.forEach((opt, oIdx) => {
+          optsHtml += `<button class="quiz-opt-btn" onclick="checkQuizAnswer(${qIdx}, ${oIdx}, this)">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+        });
+
+        card.innerHTML = `
+          <div class="quiz-q-title">
+            <span class="quiz-q-num">Q${qIdx + 1}.</span>
+            <span>${item.q}</span>
+          </div>
+          <div class="quiz-options" id="quiz-opts-${qIdx}">
+            ${optsHtml}
+          </div>
+          <div class="quiz-explain" id="quiz-exp-${qIdx}">
+            <strong>เฉลย:</strong> ${item.exp}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function checkQuizAnswer(qIdx, selectedIdx, btn) {
+      if (state.quiz.answered[qIdx] !== undefined) return; // answered already
+
+      const item = QUIZ_DATA[qIdx];
+      state.quiz.answered[qIdx] = selectedIdx;
+
+      const optsContainer = document.getElementById(`quiz-opts-${qIdx}`);
+      const buttons = optsContainer.querySelectorAll('.quiz-opt-btn');
+
+      if (selectedIdx === item.ans) {
+        btn.classList.add('correct');
+        state.quiz.score++;
+      } else {
+        btn.classList.add('incorrect');
+        buttons[item.ans].classList.add('correct');
+      }
+
+      document.getElementById('quiz-score-val').textContent = state.quiz.score;
+      const expBox = document.getElementById(`quiz-exp-${qIdx}`);
+      if (expBox) expBox.style.display = 'block';
+    }
+
+    function exportQuizCSV() {
+      let csv = 'ข้อที่,คำถาม,คำตอบที่เลือก,ผลการตอบ\n';
+      QUIZ_DATA.forEach((item, idx) => {
+        const userAnsIdx = state.quiz.answered[idx];
+        const userAnsText = userAnsIdx !== undefined ? item.options[userAnsIdx] : 'ไม่ได้ตอบ';
+        const isCorrect = userAnsIdx === item.ans ? 'ถูกต้อง (1 คะแนน)' : 'ไม่ถูกต้อง (0 คะแนน)';
+        csv += `"${idx + 1}","${item.q}","${userAnsText}","${isCorrect}"\n`;
+      });
+      csv += `\nคะแนนรวม,${state.quiz.score} / 10 คะแนน\n`;
+
+      const blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Signal_Lab_Quiz_Results_${Date.now()}.csv`;
+      link.click();
+    }
+
+    function submitQuizToSheets() {
+      const student = document.getElementById('input-student-name').value;
+      const sClass = document.getElementById('input-student-class').value;
+
+      if (!student) {
+        alert('กรุณากรอกชื่อ-นามสกุลก่อนบันทึกผลสอบ');
+        return;
+      }
+
+      const payload = {
+        student: student,
+        class: sClass,
+        activity: 'Signals & Waveforms Quiz (10 ข้อ)',
+        result: `${state.quiz.score} / 10 คะแนน`,
+        note: `หัวข้อ: Waveforms (Sine, Square, Triangle, Sawtooth), Vp, Vpp, Vrms, Vavg, T, f, Fourier Series, Phasors`
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => alert(res.message || 'บันทึกคะแนนลง Google Sheet สำเร็จ!'))
+          .withFailureHandler(err => alert('เกิดข้อผิดพลาด: ' + err))
+          .saveSignalQuizToSheet(payload);
+      } else {
+        alert(`บันทึกผลสอบของ ${student} สำเร็จ!\nคะแนน: ${state.quiz.score} / 10\n(โหมด Local Simulator บันทึกข้อมูลเรียบร้อย)`);
+      }
+    }
+
+    /* ============================================================== */
+    /* 9. MAIN ANIMATION LOOP & STARTUP                               */
+    /* ============================================================== */
+    function animationLoop() {
+      if (state.isRunning) {
+        state.time += 0.06;
+      }
+
+      // Tab 3 Phasor rotation
+      state.phasor.angle1 += 0.025 * state.phasor.speedMult;
+      state.phasor.angle2 = state.phasor.angle1 + state.phasor.theta_deg * (Math.PI / 180.0);
+
+      if (state.activeTab === 'tab-waveforms' && state.isRunning) {
+        drawMainWaveformCanvas();
+      } else if (state.activeTab === 'tab-phasor') {
+        drawPhasorFrame();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuiz();
+      onSignalParamChange();
+      updateLiveMathSolver();
+      onPhasorParamChange();
+      setFourierWave('square', document.getElementById('btn-fourier-square'));
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>

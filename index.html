@@ -747,11 +747,11 @@
 
       <div class="hero-stats">
         <div class="stat-box">
-          <div class="stat-num">10</div>
+          <div class="stat-num">13</div>
           <div class="stat-label">ห้องทดลองเสมือนจริง (Labs)</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">65+</div>
+          <div class="stat-num">70+</div>
           <div class="stat-label">วงจรจำลองสด (Circuits)</div>
         </div>
         <div class="stat-box">
@@ -759,7 +759,7 @@
           <div class="stat-label">ออสซิลโลสโคป 2 แชนแนล</div>
         </div>
         <div class="stat-box">
-          <div class="stat-num">120+</div>
+          <div class="stat-num">130+</div>
           <div class="stat-label">ข้อสอบพร้อมเฉลยละเอียด</div>
         </div>
       </div>
@@ -768,13 +768,13 @@
     <!-- FILTER & CATEGORIES -->
     <div class="filter-bar">
       <div class="filter-pills">
-        <button class="filter-btn active" onclick="setCategory('all', this)"><i class="fa-solid fa-layer-group"></i> ทั้งหมด (12)</button>
-        <button class="filter-btn" onclick="setCategory('instruments', this)"><i class="fa-solid fa-gauge-high"></i> เครื่องมือวัด &amp; RLC / Filters</button>
+        <button class="filter-btn active" onclick="setCategory('all', this)"><i class="fa-solid fa-layer-group"></i> ทั้งหมด (13)</button>
+        <button class="filter-btn" onclick="setCategory('instruments', this)"><i class="fa-solid fa-gauge-high"></i> เครื่องมือวัด &amp; สัญญาณ / Filters</button>
         <button class="filter-btn" onclick="setCategory('semiconductors', this)"><i class="fa-solid fa-microchip"></i> สารกึ่งตัวนำ (Diode/BJT/FET)</button>
         <button class="filter-btn" onclick="setCategory('amplifiers', this)"><i class="fa-solid fa-bolt"></i> วงจรขยายสัญญาณ &amp; กำลัง (Power Amp)</button>
         <button class="filter-btn" onclick="setCategory('opamp', this)"><i class="fa-solid fa-wave-square"></i> วงจรแปลงรูปคลื่น &amp; Op-Amp</button>
       </div>
-      <div class="view-count-text" id="view-count-badge">แสดง 12 จาก 12 แอปพลิเคชัน</div>
+      <div class="view-count-text" id="view-count-badge">แสดง 13 จาก 13 แอปพลิเคชัน</div>
     </div>
 
     <!-- APPS GRID -->
@@ -1032,6 +1032,20 @@
         gradient: 'linear-gradient(135deg, #10b981, #06b6d4)',
         desc: 'วงจรกรอง Low-Pass, High-Pass, Band-Pass, Notch (RC/RL/RLC), การคำนวณความถี่คัตออฟ fc (-3dB), กราฟการตอบสนองเชิงความถี่โบเด (Bode Plot Magnitude & Phase), และระบบกวาดความถี่เสียงจริงผ่าน Web Audio API',
         features: ['RC, RL, RLC Topologies', 'Logarithmic Bode Plots', 'Web Audio Frequency Sweep', 'Cutoff Frequency & Q-Factor']
+      },
+      {
+        id: 'signal_analysis',
+        title: 'แอปการเรียนรู้สัญญาณไฟฟ้าและอิเล็กทรอนิกส์ (Signal Analysis & Waveforms)',
+        enTitle: 'Electrical & Electronic Signals Interactive Lab',
+        category: 'instruments',
+        categoryLabel: 'สัญญาณ & รูปคลื่น',
+        path: 'signal_analysis/',
+        directFile: 'signal_analysis/index.html',
+        port: '3012',
+        icon: 'fa-solid fa-wave-square',
+        gradient: 'linear-gradient(135deg, #06b6d4, #8b5cf6)',
+        desc: 'กายวิภาคของสัญญาณ (Sine, Square, Triangle, Sawtooth, DC, Half/Full Wave), พารามิเตอร์ Vp, Vp-p, Vrms, Vavg, T, f, ω, λ, เฟเซอร์และการหมุนเวกเตอร์, การสังเคราะห์อนุกรมฟูเรียร์ N=1-25 และทดสอบฟังเสียงจริงผ่าน Web Audio API',
+        features: ['Waveform Anatomy (Vp/Vrms/Vavg)', 'Live Math Solver & True-RMS', 'Phasor & Unit Circle Projection', 'Fourier Harmonics (N=1..25)', 'Web Audio Synth & Quiz']
       }
     ];
 

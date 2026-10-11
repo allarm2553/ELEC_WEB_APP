@@ -24,7 +24,7 @@ npm start
 
 ---
 
-## 📚 รายชื่อ 10 ห้องปฏิบัติการและการเข้าถึง (10 Virtual Labs)
+## 📚 รายชื่อ 13 ห้องปฏิบัติการและการเข้าถึง (13 Virtual Labs)
 
 | ลำดับ | ห้องปฏิบัติการ (Learning Lab) | โฟลเดอร์ | Sub-path (Server 8080) | พอร์ตเฉพาะ (Standalone) | เนื้อหาและจุดเด่นหลัก |
 | :---: | :--- | :--- | :--- | :---: | :--- |
@@ -38,6 +38,9 @@ npm start
 | **8** | **FET Small-Signal AC Models** | `fet_small_signal` | [`/fet-ac/`](http://localhost:8080/fet-ac/) | `3005` | แบบจำลอง $g_m v_{gs}$, วงจรขยาย CS, CD, CG, กราฟถ่ายโอน JFET & E-MOSFET |
 | **9** | **Diode Applications** | `diode_application` | [`/diode-app/`](http://localhost:8080/diode-app/) | `3008` | วงจรตัดรูปคลื่น (Clippers), ยกระดับสัญญาณ (Clampers), ทวีแรงดัน (2x, 3x, 4x) |
 | **10** | **Op-Amp Interactive Lab** | `opamp` | [`/opamp/`](http://localhost:8080/opamp/) | `3009` | โครงสร้าง Op-Amp, ผังขาจริง (741, LM358, TL082, NE5532, OP07, LM324), 6 วงจรขยาย, Comparator, Schmitt, Scope |
+| **11** | **Power Amplifier Classes** | `power_amp` | [`/power-amp/`](http://localhost:8080/power-amp/) | `3010` | วงจรขยายกำลัง Class A, B, AB, C, D, Conduction Angle θ, Q-Point, Crossover, Web Audio Tone Synth |
+| **12** | **Passive Filters Lab** | `passive_filter` | [`/passive-filter/`](http://localhost:8080/passive-filter/) | `3011` | วงจรกรอง RC, RL, RLC (Low-Pass, High-Pass, Band-Pass, Notch), Bode Plot Logarithmic, กวาดความถี่เสียงจริง |
+| **13** | **Signal Analysis & Waveforms** | `signal_analysis` | [`/signal/`](http://localhost:8080/signal/) | `3012` | กายวิภาคสัญญาณ (Sine, Square, Triangle, Sawtooth, DC), พารามิเตอร์ $V_p, V_{p-p}, V_{rms}, V_{avg}, T, f, \omega, \lambda$, เฟเซอร์, Fourier Harmonics $N=1..25$, Web Audio Synth |
 
 ---
 
