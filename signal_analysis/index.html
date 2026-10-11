@@ -743,6 +743,9 @@
             </div>
             <div style="display:flex;gap:0.4rem;align-items:center;">
               <span class="badge-pill badge-cyan" id="scope-status-badge">RUNNING</span>
+              <button class="action-btn" id="btn-reset-cursors" onclick="resetWaveformCursors()" style="padding:0.25rem 0.65rem;font-size:0.75rem;display:none;" title="รีเซ็ตตำแหน่งตัวชี้วัดกลับตำแหน่งเริ่มต้น">
+                <i class="fa-solid fa-arrows-rotate"></i> รีเซ็ตตัวชี้
+              </button>
               <button class="action-btn" id="btn-toggle-run" onclick="toggleWaveformRun()" style="padding:0.25rem 0.65rem;font-size:0.75rem;">
                 <i class="fa-solid fa-pause" id="icon-toggle-run"></i> <span id="text-toggle-run">หยุดภาพ</span>
               </button>
@@ -1338,6 +1341,26 @@
         phase_deg: 0.0 // deg
       },
 
+      // Interactive Measurement Cursors (when paused/HOLD mode)
+      cursors: {
+        isCustom: false,
+        activeTarget: null, // 'vpp_bar', 'vpp_top', 'vpp_bot', 't_bar', 't_start', 't_end'
+        dragStartX: 0,
+        dragStartY: 0,
+        origVppX: 0,
+        origVppYTop: 0,
+        origVppYBot: 0,
+        origTX1: 0,
+        origTX2: 0,
+        origTY: 0,
+        vppX: null,
+        vppYTop: null,
+        vppYBot: null,
+        tX1: null,
+        tX2: null,
+        tY: null
+      },
+
       // Tab 2: Math Solver State
       calc: {
         mode: 'from_vp', // from_vp, from_vrms, from_vpp
@@ -1414,6 +1437,10 @@
         grpDuty.style.display = (type === 'square') ? 'block' : 'none';
       }
 
+      if (!state.cursors.isCustom) {
+        resetWaveformCursors();
+      }
+
       updateWaveformView();
     }
 
@@ -1423,6 +1450,13 @@
       state.signal.offset_vdc = parseFloat(document.getElementById('slider-offset').value);
       state.signal.duty = parseFloat(document.getElementById('slider-duty').value);
       state.signal.phase_deg = parseFloat(document.getElementById('slider-phase').value);
+
+      if (!state.cursors.isCustom) {
+        state.cursors.vppYTop = null;
+        state.cursors.vppYBot = null;
+        state.cursors.tX1 = null;
+        state.cursors.tX2 = null;
+      }
 
       // Update badge labels
       const f = state.signal.freq;
@@ -1465,18 +1499,36 @@
       const badge = document.getElementById('scope-status-badge');
       const btnIcon = document.getElementById('icon-toggle-run');
       const btnText = document.getElementById('text-toggle-run');
+      const btnReset = document.getElementById('btn-reset-cursors');
 
       if (state.isRunning) {
         badge.textContent = 'RUNNING';
         badge.className = 'badge-pill badge-cyan';
         btnIcon.className = 'fa-solid fa-pause';
         btnText.textContent = 'หยุดภาพ';
+        if (btnReset) btnReset.style.display = 'none';
       } else {
         badge.textContent = 'HOLD / STOP';
         badge.className = 'badge-pill badge-amber';
         btnIcon.className = 'fa-solid fa-play';
         btnText.textContent = 'เริ่มต่อ';
+        if (btnReset) btnReset.style.display = 'inline-flex';
       }
+      drawMainWaveformCanvas();
+    }
+
+    function resetWaveformCursors() {
+      state.cursors.vppX = null;
+      state.cursors.vppYTop = null;
+      state.cursors.vppYBot = null;
+      state.cursors.tX1 = null;
+      state.cursors.tX2 = null;
+      state.cursors.tY = null;
+      state.cursors.isCustom = false;
+      state.cursors.activeTarget = null;
+      const canvas = document.getElementById('canvas-main-waveform');
+      if (canvas) canvas.style.cursor = 'default';
+      drawMainWaveformCanvas();
     }
 
     function calculateSignalMetrics() {
@@ -1693,36 +1745,175 @@
 
       // Peak-to-Peak Double-headed Arrow (Cyan)
       if (showVpp && type !== 'dc') {
-        const ax = W - 70;
-        const yTop = yOffsetCenter - vp * vScale;
-        const yBot = (type === 'halfrect' || type === 'fullrect') ? yOffsetCenter : (yOffsetCenter + vp * vScale);
+        const defaultVppX = W - 70;
+        const defaultYTop = yOffsetCenter - vp * vScale;
+        const defaultYBot = (type === 'halfrect' || type === 'fullrect') ? yOffsetCenter : (yOffsetCenter + vp * vScale);
 
-        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 1.5;
+        const ax = (state.cursors.vppX !== null) ? state.cursors.vppX : defaultVppX;
+        const yTop = (state.cursors.vppYTop !== null) ? state.cursors.vppYTop : defaultYTop;
+        const yBot = (state.cursors.vppYBot !== null) ? state.cursors.vppYBot : defaultYBot;
+
+        // When in HOLD mode, draw subtle horizontal alignment guide lines
+        if (!state.isRunning) {
+          ctx.strokeStyle = 'rgba(6, 182, 212, 0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(0, yTop); ctx.lineTo(W, yTop); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, yBot); ctx.lineTo(W, yBot); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Main vertical arrow line
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = (!state.isRunning) ? 2.2 : 1.5;
         ctx.beginPath(); ctx.moveTo(ax, yTop); ctx.lineTo(ax, yBot); ctx.stroke();
+
         // Arrow heads
         drawArrowHead(ctx, ax, yTop, 'up', '#06b6d4');
         drawArrowHead(ctx, ax, yBot, 'down', '#06b6d4');
 
-        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#06b6d4'; ctx.textAlign = 'right';
-        ctx.fillText(`Vp-p`, ax - 8, (yTop + yBot) / 2 + 3);
+        // If stopped, draw interactive drag handles & center grip
+        if (!state.isRunning) {
+          // Top & Bottom Handles
+          ctx.fillStyle = '#06b6d4'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(ax, yTop, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(ax, yBot, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Center Grip Pill
+          const midVppY = (yTop + yBot) / 2;
+          ctx.fillStyle = 'rgba(6, 182, 212, 0.9)';
+          drawPill(ctx, ax - 10, midVppY - 7, 20, 14, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ax - 4, midVppY, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ax, midVppY, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ax + 4, midVppY, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Live measured delta V
+        const deltaV = Math.abs(yBot - yTop) / vScale;
+        ctx.font = 'bold 10px JetBrains Mono';
+        const labelText = (!state.isRunning && state.cursors.isCustom) 
+          ? `Vp-p: ${deltaV.toFixed(2)}V` 
+          : `Vp-p`;
+
+        const textWidth = ctx.measureText(labelText).width;
+        const labelX = (ax > W - 90) ? (ax - textWidth - 14) : (ax + 12);
+        const labelY = (yTop + yBot) / 2 + 4;
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+        ctx.fillRect(labelX - 4, labelY - 11, textWidth + 8, 15);
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.4)'; ctx.lineWidth = 1;
+        ctx.strokeRect(labelX - 4, labelY - 11, textWidth + 8, 15);
+
+        ctx.fillStyle = '#06b6d4'; ctx.textAlign = 'left';
+        ctx.fillText(labelText, labelX, labelY);
       }
 
       // Period Indicator (Rose)
       if (showPeriod && type !== 'dc') {
         const waveWidth = W / cycles;
-        const px1 = W * 0.2;
-        const px2 = px1 + waveWidth;
-        const py = H - 25;
+        const defaultTX1 = W * 0.2;
+        const defaultTX2 = defaultTX1 + waveWidth;
+        const defaultTY = H - 25;
 
-        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.5;
+        const px1 = (state.cursors.tX1 !== null) ? state.cursors.tX1 : defaultTX1;
+        const px2 = (state.cursors.tX2 !== null) ? state.cursors.tX2 : defaultTX2;
+        const py = (state.cursors.tY !== null) ? state.cursors.tY : defaultTY;
+
+        // When in HOLD mode, draw subtle vertical alignment guide lines
+        if (!state.isRunning) {
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(px1, 0); ctx.lineTo(px1, H); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(px2, 0); ctx.lineTo(px2, H); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Horizontal line
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = (!state.isRunning) ? 2.2 : 1.5;
         ctx.beginPath(); ctx.moveTo(px1, py); ctx.lineTo(px2, py); ctx.stroke();
+
+        // Arrow heads
         drawArrowHead(ctx, px1, py, 'left', '#f43f5e');
         drawArrowHead(ctx, px2, py, 'right', '#f43f5e');
 
-        ctx.font = 'bold 10px JetBrains Mono'; ctx.fillStyle = '#f43f5e'; ctx.textAlign = 'center';
-        const t_ms = (1.0 / sig.freq) * 1000;
-        ctx.fillText(`T = ${t_ms >= 1 ? t_ms.toFixed(2) + ' ms' : ((1.0 / sig.freq) * 1e6).toFixed(0) + ' µs'}`, (px1 + px2) / 2, py - 6);
+        // If stopped, draw interactive drag handles & center grip
+        if (!state.isRunning) {
+          // Left & Right Handles
+          ctx.fillStyle = '#f43f5e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(px1, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px2, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          // Center Grip Pill
+          const midTX = (px1 + px2) / 2;
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+          drawPill(ctx, midTX - 7, py - 10, 14, 20, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(midTX, py - 4, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(midTX, py, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(midTX, py + 4, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Calculate measured time and frequency
+        const actualT = (sig.freq > 0) ? (1.0 / sig.freq) : 0;
+        const measuredDeltaT = (Math.abs(px2 - px1) / waveWidth) * actualT;
+        const measuredF = (measuredDeltaT > 1e-9) ? (1.0 / measuredDeltaT) : 0;
+
+        let tStr = '';
+        if (measuredDeltaT >= 0.001) {
+          tStr = (measuredDeltaT * 1000).toFixed(2) + ' ms';
+        } else {
+          tStr = (measuredDeltaT * 1e6).toFixed(1) + ' µs';
+        }
+
+        let fStr = '';
+        if (measuredF >= 1000) {
+          fStr = (measuredF / 1000).toFixed(2) + ' kHz';
+        } else {
+          fStr = measuredF.toFixed(1) + ' Hz';
+        }
+
+        const tLabel = (!state.isRunning && state.cursors.isCustom)
+          ? `T = ${tStr} (f = ${fStr})`
+          : `T = ${tStr}`;
+
+        ctx.font = 'bold 10px JetBrains Mono';
+        const textWidth = ctx.measureText(tLabel).width;
+        const midTX = (px1 + px2) / 2;
+        const labelY = (py > 30) ? (py - 8) : (py + 16);
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+        ctx.fillRect(midTX - textWidth / 2 - 5, labelY - 11, textWidth + 10, 15);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)'; ctx.lineWidth = 1;
+        ctx.strokeRect(midTX - textWidth / 2 - 5, labelY - 11, textWidth + 10, 15);
+
+        ctx.fillStyle = '#f43f5e'; ctx.textAlign = 'center';
+        ctx.fillText(tLabel, midTX, labelY);
       }
+
+      // HOLD mode on-canvas banner hint
+      if (!state.isRunning) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 1;
+        drawPill(ctx, 15, 10, 425, 24, 6);
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 11px Chakra Petch, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('⏸ โหมดหยุดภาพ (HOLD): สามารถคลิกลากตัวชี้ Vp-p (ฟ้า) และ T (ชมพู) ได้อิสระ', 26, 26);
+      }
+    }
+
+    function drawPill(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+      ctx.fill();
+      if (ctx.lineWidth > 0) ctx.stroke();
     }
 
     function drawArrowHead(ctx, x, y, dir, color) {
@@ -1739,6 +1930,188 @@
         ctx.moveTo(x, y); ctx.lineTo(x - s * 1.5, y - s); ctx.lineTo(x - s * 1.5, y + s);
       }
       ctx.fill();
+    }
+
+    function initWaveformCursorEvents() {
+      const canvas = document.getElementById('canvas-main-waveform');
+      if (!canvas) return;
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function getHitTarget(pos) {
+        if (state.isRunning || state.activeTab !== 'tab-waveforms') return null;
+
+        const W = canvas.width, H = canvas.height;
+        const dy = H / 8;
+        const midY = H / 2;
+        const vScale = (dy * 3.2) / 15.0;
+        const sig = state.signal;
+        const type = sig.type;
+        const vp = sig.amp_vp;
+        const vdc = sig.offset_vdc;
+        const yOffsetCenter = midY - vdc * vScale;
+        const cycles = 2.5;
+
+        // Vp-p coords
+        const defaultVppX = W - 70;
+        const defaultYTop = yOffsetCenter - vp * vScale;
+        const defaultYBot = (type === 'halfrect' || type === 'fullrect') ? yOffsetCenter : (yOffsetCenter + vp * vScale);
+        const vppX = (state.cursors.vppX !== null) ? state.cursors.vppX : defaultVppX;
+        const vppYTop = (state.cursors.vppYTop !== null) ? state.cursors.vppYTop : defaultYTop;
+        const vppYBot = (state.cursors.vppYBot !== null) ? state.cursors.vppYBot : defaultYBot;
+
+        // Period coords
+        const waveWidth = W / cycles;
+        const defaultTX1 = W * 0.2;
+        const defaultTX2 = defaultTX1 + waveWidth;
+        const defaultTY = H - 25;
+        const tX1 = (state.cursors.tX1 !== null) ? state.cursors.tX1 : defaultTX1;
+        const tX2 = (state.cursors.tX2 !== null) ? state.cursors.tX2 : defaultTX2;
+        const tY = (state.cursors.tY !== null) ? state.cursors.tY : defaultTY;
+
+        const showVpp = document.getElementById('chk-show-vpp')?.checked;
+        const showPeriod = document.getElementById('chk-show-period')?.checked;
+
+        // 1. Check Vp-p top/bot handles (radius 18)
+        if (showVpp && type !== 'dc') {
+          if (Math.hypot(pos.x - vppX, pos.y - vppYTop) <= 18) return 'vpp_top';
+          if (Math.hypot(pos.x - vppX, pos.y - vppYBot) <= 18) return 'vpp_bot';
+          const minY = Math.min(vppYTop, vppYBot) - 10;
+          const maxY = Math.max(vppYTop, vppYBot) + 10;
+          if (Math.abs(pos.x - vppX) <= 16 && pos.y >= minY && pos.y <= maxY) return 'vpp_bar';
+        }
+
+        // 2. Check Period start/end handles (radius 18)
+        if (showPeriod && type !== 'dc') {
+          if (Math.hypot(pos.x - tX1, pos.y - tY) <= 18) return 't_start';
+          if (Math.hypot(pos.x - tX2, pos.y - tY) <= 18) return 't_end';
+          const minX = Math.min(tX1, tX2) - 10;
+          const maxX = Math.max(tX1, tX2) + 10;
+          if (Math.abs(pos.y - tY) <= 16 && pos.x >= minX && pos.x <= maxX) return 't_bar';
+        }
+
+        return null;
+      }
+
+      function handleDown(e) {
+        if (state.isRunning || state.activeTab !== 'tab-waveforms') return;
+        const pos = getPos(e);
+        const target = getHitTarget(pos);
+        if (!target) return;
+
+        e.preventDefault();
+        const W = canvas.width, H = canvas.height;
+        const dy = H / 8;
+        const midY = H / 2;
+        const vScale = (dy * 3.2) / 15.0;
+        const sig = state.signal;
+        const type = sig.type;
+        const vp = sig.amp_vp;
+        const vdc = sig.offset_vdc;
+        const yOffsetCenter = midY - vdc * vScale;
+        const cycles = 2.5;
+
+        // Concrete initialization before drag
+        if (state.cursors.vppX === null) state.cursors.vppX = W - 70;
+        if (state.cursors.vppYTop === null) state.cursors.vppYTop = yOffsetCenter - vp * vScale;
+        if (state.cursors.vppYBot === null) state.cursors.vppYBot = (type === 'halfrect' || type === 'fullrect') ? yOffsetCenter : (yOffsetCenter + vp * vScale);
+
+        const waveWidth = W / cycles;
+        if (state.cursors.tX1 === null) state.cursors.tX1 = W * 0.2;
+        if (state.cursors.tX2 === null) state.cursors.tX2 = state.cursors.tX1 + waveWidth;
+        if (state.cursors.tY === null) state.cursors.tY = H - 25;
+
+        state.cursors.activeTarget = target;
+        state.cursors.dragStartX = pos.x;
+        state.cursors.dragStartY = pos.y;
+        state.cursors.origVppX = state.cursors.vppX;
+        state.cursors.origVppYTop = state.cursors.vppYTop;
+        state.cursors.origVppYBot = state.cursors.vppYBot;
+        state.cursors.origTX1 = state.cursors.tX1;
+        state.cursors.origTX2 = state.cursors.tX2;
+        state.cursors.origTY = state.cursors.tY;
+        state.cursors.isCustom = true;
+
+        drawMainWaveformCanvas();
+      }
+
+      function handleMove(e) {
+        if (state.isRunning || state.activeTab !== 'tab-waveforms') return;
+        const pos = getPos(e);
+
+        if (!state.cursors.activeTarget) {
+          // Hover update cursor style
+          const target = getHitTarget(pos);
+          if (target === 'vpp_top' || target === 'vpp_bot') {
+            canvas.style.cursor = 'ns-resize';
+          } else if (target === 't_start' || target === 't_end') {
+            canvas.style.cursor = 'ew-resize';
+          } else if (target === 'vpp_bar') {
+            canvas.style.cursor = 'ew-resize';
+          } else if (target === 't_bar') {
+            canvas.style.cursor = 'move';
+          } else {
+            canvas.style.cursor = 'default';
+          }
+          return;
+        }
+
+        e.preventDefault();
+        const dx = pos.x - state.cursors.dragStartX;
+        const dy = pos.y - state.cursors.dragStartY;
+        const W = canvas.width, H = canvas.height;
+
+        switch (state.cursors.activeTarget) {
+          case 'vpp_bar':
+            state.cursors.vppX = Math.max(30, Math.min(W - 30, state.cursors.origVppX + dx));
+            break;
+          case 'vpp_top':
+            state.cursors.vppYTop = Math.max(15, Math.min(H - 15, state.cursors.origVppYTop + dy));
+            break;
+          case 'vpp_bot':
+            state.cursors.vppYBot = Math.max(15, Math.min(H - 15, state.cursors.origVppYBot + dy));
+            break;
+          case 't_bar':
+            state.cursors.tX1 = Math.max(20, Math.min(W - 20, state.cursors.origTX1 + dx));
+            state.cursors.tX2 = Math.max(20, Math.min(W - 20, state.cursors.origTX2 + dx));
+            state.cursors.tY = Math.max(30, Math.min(H - 15, state.cursors.origTY + dy));
+            break;
+          case 't_start':
+            state.cursors.tX1 = Math.max(15, Math.min(W - 15, state.cursors.origTX1 + dx));
+            break;
+          case 't_end':
+            state.cursors.tX2 = Math.max(15, Math.min(W - 15, state.cursors.origTX2 + dx));
+            break;
+        }
+
+        drawMainWaveformCanvas();
+      }
+
+      function handleUp(e) {
+        if (state.cursors.activeTarget) {
+          state.cursors.activeTarget = null;
+          canvas.style.cursor = 'default';
+          drawMainWaveformCanvas();
+        }
+      }
+
+      canvas.addEventListener('mousedown', handleDown);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleUp);
+
+      canvas.addEventListener('touchstart', handleDown, { passive: false });
+      window.addEventListener('touchmove', handleMove, { passive: false });
+      window.addEventListener('touchend', handleUp);
     }
 
     /* ============================================================== */
@@ -2379,7 +2752,7 @@
       state.phasor.angle1 += 0.025 * state.phasor.speedMult;
       state.phasor.angle2 = state.phasor.angle1 + state.phasor.theta_deg * (Math.PI / 180.0);
 
-      if (state.activeTab === 'tab-waveforms' && state.isRunning) {
+      if (state.activeTab === 'tab-waveforms') {
         drawMainWaveformCanvas();
       } else if (state.activeTab === 'tab-phasor') {
         drawPhasorFrame();
@@ -2389,6 +2762,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initWaveformCursorEvents();
       renderQuiz();
       onSignalParamChange();
       updateLiveMathSolver();
