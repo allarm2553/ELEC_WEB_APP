@@ -3301,6 +3301,40 @@
       const vtDisplay = document.getElementById('iv-vt-display');
       if (vtDisplay) vtDisplay.innerHTML = Vt_mV.toFixed(1) + ' <span class="readout-unit">mV</span>';
 
+      // Prepare detailed Shockley equation numerical steps for Step 2
+      const isStr = model.Is < 1e-6 ? (model.Is * 1e9).toFixed(1) + ' nA' : (model.Is * 1e6).toFixed(1) + ' µA';
+      const isSci = model.Is < 1e-6 ? (model.Is * 1e9).toFixed(1) + ' &times; 10<sup>-9</sup> A' : (model.Is * 1e6).toFixed(1) + ' &times; 10<sup>-6</sup> A';
+      const nVt = model.n * Vt;
+      const expVal = vd > 0 ? (vd / nVt) : 0;
+      
+      let step2Details = '';
+      if (vd > 0.05) {
+        let expTermStr = '';
+        if (expVal < 25) {
+          const expResult = Math.exp(expVal);
+          expTermStr = expResult >= 10000 ? expResult.toExponential(2) : expResult.toFixed(1);
+        } else {
+          expTermStr = Math.exp(Math.min(expVal, 700)).toExponential(2);
+        }
+        
+        step2Details = `
+          สูตร: <strong>I<sub>D</sub> = I<sub>S</sub> &times; [e<sup>(V<sub>D</sub> / (n &times; V<sub>T</sub>))</sup> &minus; 1]</strong><br>
+          &bull; พารามิเตอร์โมเดล <strong>${state.iv.model}</strong>: I<sub>S</sub> = <strong>${isStr}</strong> (${isSci}), n = <strong>${model.n.toFixed(2)}</strong>, V<sub>&gamma;(25°C)</sub> = <strong>${model.Vth.toFixed(2)}V</strong><br>
+          &bull; แทนค่าตัวเลข ณ จุดทำงาน Q-Point (V<sub>D</sub> = <strong>${vd.toFixed(2)} V</strong>, V<sub>T</sub> = <strong>${Vt.toFixed(4)} V</strong>):<br>
+          &nbsp;&nbsp;1) คำนวณเลขชี้กำลัง: (V<sub>D</sub> / (n &times; V<sub>T</sub>)) = ${vd.toFixed(2)} / (${model.n.toFixed(2)} &times; ${Vt.toFixed(4)}) = <strong>${expVal.toFixed(2)}</strong><br>
+          &nbsp;&nbsp;2) คำนวณพจน์เอกซ์โพเนนเชียล: [e<sup>${expVal.toFixed(2)}</sup> &minus; 1] &approx; <strong>${expTermStr}</strong><br>
+          &nbsp;&nbsp;3) แทนค่าคำนวณหากระแสไดโอด I<sub>D</sub>:<br>
+          &nbsp;&nbsp;&rarr; <strong>I<sub>D</sub></strong> = (${isSci}) &times; [${expTermStr}] = <strong>${id_mA.toFixed(2)} mA</strong> (${(id_mA/1000).toFixed(5)} A)
+        `;
+      } else {
+        step2Details = `
+          สูตร: <strong>I<sub>D</sub> = I<sub>S</sub> &times; [e<sup>(V<sub>D</sub> / (n &times; V<sub>T</sub>))</sup> &minus; 1]</strong><br>
+          &bull; พารามิเตอร์โมเดล <strong>${state.iv.model}</strong>: I<sub>S</sub> = <strong>${isStr}</strong>, n = <strong>${model.n.toFixed(2)}</strong>, V<sub>T</sub> = <strong>${Vt.toFixed(4)} V</strong><br>
+          &bull; สภาวะไบแอสศูนย์ / ย้อนกลับ (V<sub>D</sub> &le; 0 V):<br>
+          &nbsp;&nbsp;&rarr; พจน์ e<sup>(V<sub>D</sub> / nV<sub>T</sub>)</sup> &approx; 0 ทำให้ <strong>I<sub>D</sub> &approx; &minus;I<sub>S</sub> = &minus;${isStr}</strong> (กระแสรั่วไหลย้อนกลับเล็กน้อย)
+        `;
+      }
+
       // Update Live Step-by-Step Mathematical Solver in Theory Box
       const calcBox = document.getElementById('iv-calc-details');
       if (calcBox) {
@@ -3312,15 +3346,14 @@
               &bull; <strong>k</strong> (Boltzmann's Constant) = <strong>1.381 &times; 10<sup>-23</sup> J/K</strong> (ค่าคงที่โบลต์ซมันน์ - พลังงานความร้อนเฉลี่ย)<br>
               &bull; <strong>T</strong> (Junction Temp) = ${T_C}°C + 273.15 = <strong>${T_K.toFixed(1)} K</strong> (อุณหภูมิสัมบูรณ์รอยต่อในหน่วยเคลวิน)<br>
               &bull; <strong>q</strong> (Elementary Charge) = <strong>1.602 &times; 10<sup>-19</sup> C</strong> (ประจุไฟฟ้ามูลฐานของอิเล็กตรอน 1 ตัว)<br>
-              &rarr; V<sub>T</sub> = (1.381 &times; 10<sup>-23</sup> &times; ${T_K.toFixed(1)}) / (1.602 &times; 10<sup>-19</sup>) = <strong>${Vt_mV.toFixed(2)} mV</strong> (0.0${Math.round(Vt_mV*10)} V)
+              &rarr; V<sub>T</sub> = (1.381 &times; 10<sup>-23</sup> &times; ${T_K.toFixed(1)}) / (1.602 &times; 10<sup>-19</sup>) = <strong>${Vt_mV.toFixed(2)} mV</strong> (${Vt.toFixed(4)} V)
             </span>
           </div>
 
-          <div style="margin-bottom:0.5rem;padding:0.4rem 0.6rem;background:rgba(16,185,129,0.06);border-left:3px solid #10b981;border-radius:0 4px 4px 0;">
-            <strong style="color:#34d399;">ขั้นตอนที่ 2: แทนค่าลงในสมการช็อคลีย์ (Shockley Diode Equation)</strong><br>
-            <span style="font-family:var(--font-mono);color:#e2e8f0;">
-              I<sub>D</sub> = I<sub>S</sub> &times; [e<sup>(V<sub>D</sub> / (n &times; V<sub>T</sub>))</sup> &minus; 1]<br>
-              โมเดล <strong>${state.iv.model}</strong>: I<sub>S</sub> = ${model.Is < 1e-6 ? (model.Is*1e9).toFixed(1) + ' nA' : (model.Is*1e6).toFixed(1) + ' µA'}, n = ${model.n.toFixed(2)}, V<sub>&gamma;(25°C)</sub> = ${model.Vth.toFixed(2)}V
+          <div style="margin-bottom:0.5rem;padding:0.5rem 0.75rem;background:rgba(16,185,129,0.06);border-left:3px solid #10b981;border-radius:0 6px 6px 0;">
+            <strong style="color:#34d399;"><i class="fa-solid fa-square-root-variable"></i> ขั้นตอนที่ 2: แทนค่าลงในสมการช็อคลีย์ (Shockley Diode Equation)</strong><br>
+            <span style="font-family:var(--font-mono);color:#e2e8f0;display:block;margin-top:0.25rem;line-height:1.65;">
+              ${step2Details}
             </span>
           </div>
 
