@@ -1679,8 +1679,8 @@
                 <i class="fa-solid fa-wave-square"></i> 
                 <span>สัญญาณออสซิลโลสโคป (Oscilloscope CH1 In / CH2 Out)</span>
               </div>
-              <span style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted);">
-                Scale: 10V/div | 5ms/div
+              <span id="circuit-scope-scale-badge" style="font-size: 0.72rem; font-family: var(--font-mono); color: var(--accent-primary);">
+                Scale: 10V/div (Auto) | 5ms/div
               </span>
             </div>
             <canvas id="canvas-circuit" width="720" height="200"></canvas>
@@ -1704,10 +1704,10 @@
           <div id="ctrl-rectifiers">
             <div class="control-group">
               <div class="control-label-row">
-                <span class="control-label-title">แรงดันไฟสลับขาเข้า (AC Input V_peak)</span>
-                <span class="control-value-badge" id="rect-vin-badge">12.0 Vp</span>
+                <span class="control-label-title">แรงดันไฟสลับขาเข้า (AC Input V_rms)</span>
+                <span class="control-value-badge" id="rect-vin-badge">12.0 Vrms (17.0 Vp)</span>
               </div>
-              <input type="range" id="slider-rect-vin" min="3" max="30" step="1" value="12" oninput="updateCircuitSimParams()">
+              <input type="range" id="slider-rect-vin" min="2" max="25" step="0.5" value="12" oninput="updateCircuitSimParams()">
             </div>
 
             <div class="control-group">
@@ -2138,7 +2138,8 @@
       circuit: {
         mode: 'halfwave', // halfwave, fullbridge, zener_reg, clipper
         isPaused: false,
-        vin_peak: 12.0,
+        vin_rms: 12.0,
+        vin_peak: 12.0 * Math.SQRT2,
         freq: 50,
         cap_uF: 100,
         rload: 1000,
@@ -3586,18 +3587,20 @@
 
       if (mode === 'halfwave') {
         title.textContent = 'วงจรเรียงกระแสครึ่งคลื่น (Half-Wave Rectifier + Capacitor Filter)';
-        state.circuit.vin_peak = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_rms = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_peak = state.circuit.vin_rms * Math.SQRT2;
         state.circuit.freq = parseFloat(document.getElementById('slider-rect-freq').value);
         state.circuit.cap_uF = parseFloat(document.getElementById('slider-rect-cap').value);
         state.circuit.rload = parseFloat(document.getElementById('slider-rect-rl').value);
 
+        const Vrms_in = state.circuit.vin_rms;
         const Vin_p = state.circuit.vin_peak;
         const f = state.circuit.freq;
         const C_uF = state.circuit.cap_uF;
         const C_F = C_uF * 1e-6;
         const Rl = state.circuit.rload;
 
-        document.getElementById('rect-vin-badge').textContent = Vin_p.toFixed(1) + ' Vp';
+        document.getElementById('rect-vin-badge').textContent = `${Vrms_in.toFixed(1)} Vrms (${Vin_p.toFixed(1)} Vp)`;
         document.getElementById('rect-freq-badge').textContent = f.toFixed(0) + ' Hz';
         document.getElementById('rect-cap-badge').textContent = C_uF.toFixed(0) + ' μF';
         document.getElementById('rect-rl-badge').textContent = Rl.toFixed(0) + ' Ω';
@@ -3624,7 +3627,7 @@
         const piv = Vin_p;
 
         grid.innerHTML = `
-          <div class="readout-card"><div class="readout-title">AC Input Peak (V_p(in))</div><div class="readout-val">${Vin_p.toFixed(1)} <span class="readout-unit">V</span></div></div>
+          <div class="readout-card"><div class="readout-title">AC Input (V_rms / V_p)</div><div class="readout-val">${Vrms_in.toFixed(1)} <span class="readout-unit">Vrms</span> <span style="font-size:0.72rem;color:#94a3b8;">(${Vin_p.toFixed(1)} Vp)</span></div></div>
           <div class="readout-card secondary"><div class="readout-title">Output Peak (V_p(out))</div><div class="readout-val" style="color:#38bdf8;">${Vp_out.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card green"><div class="readout-title">DC Output Avg (V_DC)</div><div class="readout-val">${Vdc.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card amber"><div class="readout-title">Ripple Voltage (V_r p-p)</div><div class="readout-val">${Vripple.toFixed(2)} <span class="readout-unit">V</span></div></div>
@@ -3641,9 +3644,10 @@
           </div>
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-muted);">
             <div style="margin-bottom:0.45rem;padding:0.35rem 0.55rem;background:rgba(6,182,212,0.06);border-left:3px solid var(--accent-primary);border-radius:0 4px 4px 0;">
-              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: คำนวณแรงดันค่ายอดขาออก (Peak Output Voltage)</strong><br>
+              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: แปลงค่าแรงดันประสิทธิผลเป็นค่ายอด และคำนวณแรงดันค่ายอดขาออก (Peak Output Voltage)</strong><br>
               <span style="font-family:var(--font-mono);color:#e2e8f0;">
-                V<sub>p(out)</sub> = V<sub>p(in)</sub> &minus; V<sub>D</sub> = ${Vin_p.toFixed(1)}V &minus; 0.70V = <strong>${Vp_out.toFixed(2)} V</strong>
+                &bull; แปลง V<sub>rms</sub> เป็นค่ายอด: V<sub>p(in)</sub> = V<sub>rms</sub> &times; &radic;2 = ${Vrms_in.toFixed(1)}V &times; 1.414 &approx; <strong>${Vin_p.toFixed(2)} V</strong><br>
+                &bull; หักแรงดันตกคร่อมไดโอด: V<sub>p(out)</sub> = V<sub>p(in)</sub> &minus; V<sub>D</sub> = ${Vin_p.toFixed(2)}V &minus; 0.70V = <strong>${Vp_out.toFixed(2)} V</strong>
               </span>
             </div>
 
@@ -3691,11 +3695,13 @@
 
       } else if (mode === 'center_tap') {
         title.textContent = 'วงจรเรียงกระแสเต็มคลื่นแบบหม้อแปลงมีแท็ปกลาง (Center-Tapped Full-Wave Rectifier)';
-        state.circuit.vin_peak = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_rms = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_peak = state.circuit.vin_rms * Math.SQRT2;
         state.circuit.freq = parseFloat(document.getElementById('slider-rect-freq').value);
         state.circuit.cap_uF = parseFloat(document.getElementById('slider-rect-cap').value);
         state.circuit.rload = parseFloat(document.getElementById('slider-rect-rl').value);
 
+        const Vrms_sec = state.circuit.vin_rms;
         const Vp_sec = state.circuit.vin_peak; // Peak voltage per half secondary
         const f = state.circuit.freq;
         const f_ripple = f * 2;
@@ -3703,7 +3709,7 @@
         const C_F = C_uF * 1e-6;
         const Rl = state.circuit.rload;
 
-        document.getElementById('rect-vin-badge').textContent = Vp_sec.toFixed(1) + ' Vp';
+        document.getElementById('rect-vin-badge').textContent = `${Vrms_sec.toFixed(1)} Vrms (${Vp_sec.toFixed(1)} Vp)`;
         document.getElementById('rect-freq-badge').textContent = f.toFixed(0) + ' Hz';
         document.getElementById('rect-cap-badge').textContent = C_uF.toFixed(0) + ' μF';
         document.getElementById('rect-rl-badge').textContent = Rl.toFixed(0) + ' Ω';
@@ -3730,7 +3736,7 @@
         const piv = (2 * Vp_sec) - 0.70;
 
         grid.innerHTML = `
-          <div class="readout-card"><div class="readout-title">AC Sec Peak (V_p(sec))</div><div class="readout-val">${Vp_sec.toFixed(1)} <span class="readout-unit">V</span></div></div>
+          <div class="readout-card"><div class="readout-title">AC Sec (V_rms / V_p)</div><div class="readout-val">${Vrms_sec.toFixed(1)} <span class="readout-unit">Vrms</span> <span style="font-size:0.72rem;color:#94a3b8;">(${Vp_sec.toFixed(1)} Vp)</span></div></div>
           <div class="readout-card secondary"><div class="readout-title">Output Peak (V_p(out))</div><div class="readout-val" style="color:#38bdf8;">${Vp_out.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card green"><div class="readout-title">DC Output Avg (V_DC)</div><div class="readout-val">${Vdc.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card amber"><div class="readout-title">Ripple Voltage (V_r p-p)</div><div class="readout-val">${Vripple.toFixed(2)} <span class="readout-unit">V</span></div></div>
@@ -3747,9 +3753,10 @@
           </div>
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-muted);">
             <div style="margin-bottom:0.45rem;padding:0.35rem 0.55rem;background:rgba(6,182,212,0.06);border-left:3px solid var(--accent-primary);border-radius:0 4px 4px 0;">
-              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: คำนวณแรงดันค่ายอดขาออก (หักแรงดันไดโอดเพียง 1 ตัว: 0.70V)</strong><br>
+              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: แปลงค่าแรงดันประสิทธิผลเป็นค่ายอด และคำนวณแรงดันค่ายอดขาออก (หักไดโอดเพียง 1 ตัว: 0.70V)</strong><br>
               <span style="font-family:var(--font-mono);color:#e2e8f0;">
-                V<sub>p(out)</sub> = V<sub>p(sec)</sub> &minus; V<sub>D</sub> = ${Vp_sec.toFixed(1)}V &minus; 0.70V = <strong>${Vp_out.toFixed(2)} V</strong> 
+                &bull; แปลง V<sub>rms</sub> เป็นค่ายอด: V<sub>p(sec)</sub> = V<sub>rms</sub> &times; &radic;2 = ${Vrms_sec.toFixed(1)}V &times; 1.414 &approx; <strong>${Vp_sec.toFixed(2)} V</strong><br>
+                &bull; หักแรงดันตกคร่อมไดโอด: V<sub>p(out)</sub> = V<sub>p(sec)</sub> &minus; V<sub>D</sub> = ${Vp_sec.toFixed(2)}V &minus; 0.70V = <strong>${Vp_out.toFixed(2)} V</strong> 
                 <span style="color:#34d399;font-size:0.75rem;">(สูญเสียแรงดันน้อยกว่าแบบบริดจ์ที่หัก 1.40V)</span>
               </span>
             </div>
@@ -3800,11 +3807,13 @@
 
       } else if (mode === 'fullbridge') {
         title.textContent = 'วงจรบริดจ์เรกติไฟเออร์เต็มคลื่น (Full-Wave Bridge Rectifier)';
-        state.circuit.vin_peak = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_rms = parseFloat(document.getElementById('slider-rect-vin').value);
+        state.circuit.vin_peak = state.circuit.vin_rms * Math.SQRT2;
         state.circuit.freq = parseFloat(document.getElementById('slider-rect-freq').value);
         state.circuit.cap_uF = parseFloat(document.getElementById('slider-rect-cap').value);
         state.circuit.rload = parseFloat(document.getElementById('slider-rect-rl').value);
 
+        const Vrms_in = state.circuit.vin_rms;
         const Vin_p = state.circuit.vin_peak;
         const f = state.circuit.freq;
         const f_ripple = f * 2;
@@ -3812,7 +3821,7 @@
         const C_F = C_uF * 1e-6;
         const Rl = state.circuit.rload;
 
-        document.getElementById('rect-vin-badge').textContent = Vin_p.toFixed(1) + ' Vp';
+        document.getElementById('rect-vin-badge').textContent = `${Vrms_in.toFixed(1)} Vrms (${Vin_p.toFixed(1)} Vp)`;
         document.getElementById('rect-freq-badge').textContent = f.toFixed(0) + ' Hz';
         document.getElementById('rect-cap-badge').textContent = C_uF.toFixed(0) + ' μF';
         document.getElementById('rect-rl-badge').textContent = Rl.toFixed(0) + ' Ω';
@@ -3837,7 +3846,7 @@
         const piv = Vin_p - 0.70;
 
         grid.innerHTML = `
-          <div class="readout-card"><div class="readout-title">AC Input Peak (V_p(in))</div><div class="readout-val">${Vin_p.toFixed(1)} <span class="readout-unit">V</span></div></div>
+          <div class="readout-card"><div class="readout-title">AC Input (V_rms / V_p)</div><div class="readout-val">${Vrms_in.toFixed(1)} <span class="readout-unit">Vrms</span> <span style="font-size:0.72rem;color:#94a3b8;">(${Vin_p.toFixed(1)} Vp)</span></div></div>
           <div class="readout-card secondary"><div class="readout-title">Output Peak (V_p(out))</div><div class="readout-val" style="color:#38bdf8;">${Vp_out.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card green"><div class="readout-title">DC Output Avg (V_DC)</div><div class="readout-val">${Vdc.toFixed(2)} <span class="readout-unit">V</span></div></div>
           <div class="readout-card amber"><div class="readout-title">Ripple Voltage (V_r p-p)</div><div class="readout-val">${Vripple.toFixed(2)} <span class="readout-unit">V</span></div></div>
@@ -3854,9 +3863,10 @@
           </div>
           <div style="font-size:0.8rem;line-height:1.65;color:var(--text-muted);">
             <div style="margin-bottom:0.45rem;padding:0.35rem 0.55rem;background:rgba(6,182,212,0.06);border-left:3px solid var(--accent-primary);border-radius:0 4px 4px 0;">
-              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: คำนวณแรงดันค่ายอดขาออก (หัก 2 Diode Drops: 2 &times; 0.7V = 1.4V)</strong><br>
+              <strong style="color:#38bdf8;">ขั้นตอนที่ 1: แปลงค่าแรงดันประสิทธิผลเป็นค่ายอด และคำนวณแรงดันค่ายอดขาออก (หัก 2 Diode Drops: 2 &times; 0.7V = 1.4V)</strong><br>
               <span style="font-family:var(--font-mono);color:#e2e8f0;">
-                V<sub>p(out)</sub> = V<sub>p(in)</sub> &minus; 2(V<sub>D</sub>) = ${Vin_p.toFixed(1)}V &minus; 1.40V = <strong>${Vp_out.toFixed(2)} V</strong>
+                &bull; แปลง V<sub>rms</sub> เป็นค่ายอด: V<sub>p(in)</sub> = V<sub>rms</sub> &times; &radic;2 = ${Vrms_in.toFixed(1)}V &times; 1.414 &approx; <strong>${Vin_p.toFixed(2)} V</strong><br>
+                &bull; หักแรงดันไดโอดสองตัว: V<sub>p(out)</sub> = V<sub>p(in)</sub> &minus; 2(V<sub>D</sub>) = ${Vin_p.toFixed(2)}V &minus; 1.40V = <strong>${Vp_out.toFixed(2)} V</strong>
               </span>
             </div>
 
@@ -4457,7 +4467,7 @@
         drawGround(schematicCtx, capX, botY);
 
         // Components
-        drawAcSource(schematicCtx, srcX, srcY, 24, 'AC Vin', instantVin);
+        drawAcSource(schematicCtx, srcX, srcY, 24, `${state.circuit.vin_rms ? state.circuit.vin_rms.toFixed(1) + ' Vrms' : 'AC Vin'}`, instantVin);
         drawDiode(schematicCtx, d1X, topY, 0, false, isConducting, 'D1 (1N4007)');
         drawCapacitor(schematicCtx, capX, topY, capX, botY, 'C (Filter)', `${state.circuit.cap_uF} μF`, state.circuit.cap_uF);
         drawResistor(schematicCtx, loadX, topY, loadX, botY, 'R_Load', `${state.circuit.rload} Ω`);
@@ -4550,7 +4560,7 @@
         schematicCtx.font = 'bold 10px JetBrains Mono, monospace';
         schematicCtx.fillStyle = '#94a3b8';
         schematicCtx.fillText('Pri', priX - 25, midSecY - 4);
-        schematicCtx.fillText('Sec (CT)', secX + 6, topSecY - 10);
+        schematicCtx.fillText(`Sec: ${state.circuit.vin_rms ? state.circuit.vin_rms.toFixed(1) : '12.0'}Vrms (CT)`, secX + 6, topSecY - 10);
 
         // Secondary Top terminal -> D1
         drawWire(schematicCtx, secX, topSecY, dX - 20, topSecY);
@@ -4659,7 +4669,7 @@
         drawGround(schematicCtx, capX, botRailY);
 
         // AC Source
-        drawAcSource(schematicCtx, srcX, srcY, 22, 'AC 50Hz', instantVin);
+        drawAcSource(schematicCtx, srcX, srcY, 22, `${state.circuit.vin_rms ? state.circuit.vin_rms.toFixed(1) + ' Vrms' : 'AC 50Hz'}`, instantVin);
 
         // 4 Diamond Bridge perimeter wires
         drawWire(schematicCtx, nodeLeft.x, nodeLeft.y, nodeTop.x, nodeTop.y, '#64748b', 2);
@@ -4991,7 +5001,38 @@
       // Draw Waveforms
       const pts = 300;
       const stepX = (W - 40) / pts;
-      const scaleV = 6.5; // pixels per volt
+
+      // Auto-scale Oscilloscope Volts/Div so waveforms fit dynamically without clipping
+      let vMaxSignal = 10;
+      if (mode === 'zener_reg') {
+        vMaxSignal = Math.max(state.circuit.zener_vin + 1.5, state.circuit.zener_vz, 5);
+      } else if (mode === 'clipper') {
+        vMaxSignal = Math.max(state.circuit.clipper_vbias + 2, 10);
+      } else {
+        // halfwave, center_tap, fullbridge
+        vMaxSignal = Math.max(state.circuit.vin_peak || 12, 1);
+      }
+
+      // Standard Volts/Div steps: [1, 2, 5, 10, 20, 50]
+      // Canvas midY = 100, division = 30px, max safe amplitude ~2.6 divisions (78px)
+      const standardDivs = [0.5, 1, 2, 5, 10, 20, 50];
+      let voltPerDiv = 10;
+      for (const div of standardDivs) {
+        if (vMaxSignal <= div * 2.6) {
+          voltPerDiv = div;
+          break;
+        }
+      }
+      const scaleV = 30 / voltPerDiv; // pixels per volt
+
+      // Dynamically update the Oscilloscope header scale badge
+      const scaleBadge = document.getElementById('circuit-scope-scale-badge');
+      if (scaleBadge) {
+        const scaleText = `Scale: ${voltPerDiv}V/div (Auto) | 5ms/div`;
+        if (scaleBadge.textContent !== scaleText) {
+          scaleBadge.textContent = scaleText;
+        }
+      }
 
       // 1. Input Waveform (Yellow/Orange)
       circuitCtx.strokeStyle = '#fbbf24';
@@ -5097,6 +5138,10 @@
       circuitCtx.fillText('— CH1: Input (V_in)', 25, 28);
       circuitCtx.fillStyle = '#06b6d4';
       circuitCtx.fillText('— CH2: Output (V_out)', 190, 28);
+      circuitCtx.fillStyle = '#94a3b8';
+      circuitCtx.textAlign = 'right';
+      circuitCtx.fillText(`[CH1/CH2: ${voltPerDiv}V/div (Auto)]`, W - 25, 28);
+      circuitCtx.textAlign = 'left';
     }
 
     /* ================================================================= */
@@ -5567,7 +5612,7 @@
         };
         const cMode = state.circuit.mode;
         activity = `วงจร ${modeNameMap[cMode] || cMode}`;
-        result = `Vin: ${state.circuit.vin_peak}Vp, RL: ${state.circuit.rload}Ω, C: ${state.circuit.cap_uF}µF`;
+        result = `Vin: ${state.circuit.vin_rms ? state.circuit.vin_rms.toFixed(1) + 'Vrms (' + state.circuit.vin_peak.toFixed(1) + 'Vp)' : state.circuit.vin_peak.toFixed(1) + 'Vp'}, RL: ${state.circuit.rload}Ω, C: ${state.circuit.cap_uF}µF`;
       } else if (activeTab === 'tab-tester') {
         activity = `การทดสอบไดโอดด้วยมัลติมิเตอร์ (${state.tester.model} - ${state.tester.health})`;
         result = `อ่านค่าได้: ${state.tester.reading}`;
