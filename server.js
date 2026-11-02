@@ -166,6 +166,9 @@ function startServer(port) {
     console.log(`  8.  FET Small-Signal AC      -> http://localhost:${port}/fet_small_signal/`);
     console.log(`  9.  Diode Applications       -> http://localhost:${port}/diode_application/`);
     console.log(`  10. Op-Amp Interactive Lab   -> http://localhost:${port}/opamp/`);
+    console.log(`  11. Power Amplifiers (Classes A-D) -> http://localhost:${port}/power_amp/`);
+    console.log(`  12. Passive Filters (RC/RL/RLC)   -> http://localhost:${port}/passive_filter/`);
+    console.log(`  13. Signal Analysis & Waveforms   -> http://localhost:${port}/signal_analysis/`);
     console.log('================================================================\n');
   });
 
