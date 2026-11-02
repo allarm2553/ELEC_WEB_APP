@@ -1,6 +1,6 @@
 ---
 name: elec_learning_app
-description: Comprehensive guidelines, design systems, physical semiconductor models, mathematical simulation engines, schematic vector standards, and deployment rules for building interactive Electronics Web Learning Labs (Resistor, Multimeter, Oscilloscope, Diode, BJT, JFET, MOSFET, BJT AC, FET AC, Diode Applications, Op-Amp) with Dark Glassmorphism, HTML5 Canvas physics, Master Unified Portal, and Google Sheets integration.
+description: Comprehensive guidelines, design systems, physical semiconductor models, mathematical simulation engines, schematic vector standards, Google Apps Script integration, and deployment rules for building interactive Electronics Web Learning Labs (Resistor, Multimeter, Oscilloscope, Diode, BJT, JFET, MOSFET, BJT AC, FET AC, Diode Applications, Op-Amp) with Dark Glassmorphism, HTML5 Canvas physics, Master Unified Portal, and Google Sheets integration.
 ---
 
 # คู่มือและมาตรฐานการพัฒนาสื่อการสอนและห้องปฏิบัติการอิเล็กทรอนิกส์เสมือนจริง (Electronics Web Learning Lab Standard)
@@ -76,13 +76,15 @@ d:\ELEC_WEB_APP\
 warrow$)**
   - ตัวถังวงกลมโปร่งแสงบาง (`lineWidth = 1.8px`) ไม่ใช้สีทึบตัน
   - ป้ายกำกับขั้ว B (เหลือง), C (ฟ้า), E (เขียว/ส้ม) แยกตำแหน่งชัดเจน
+- **DIP IC Pinout Standard:**
+  - รอยบากบอกหัวไอซี (Notch): ต้องอยู่ที่ **ขอบด้านซ้ายกึ่งกลางตัวถัง (Left Edge)**
+  - จุดมาร์คระบุตำแหน่งขา 1 (Pin 1 Dot): ต้องอยู่ที่ **มุมซ้ายล่าง (Bottom-Left Corner)** ติดกับขา 1
 - **Canvas Padding & Layout Safety:**
   - จัดองค์ประกอบใน Canvas ให้มีระยะขอบปลอดภัยอย่างน้อย $40	ext{--}50	ext{ px}$ ทางด้านขวา ป้องกันไม่ให้ปลายสายหรือตัวอักษรล้นขอบ Canvas (Canvas Overflow)
 
-### 4. การจัดการข้อความสูตรและคณิตศาสตร์:
-- **ห้ามใช้ Raw LaTeX Escape Artifacts ใน HTML/JS Strings**
-- ใช้ **Unicode Characters** (`≈`, `·`, `×`, `≥`, `≤`, `±`, `−`, `Ω`, `μ`, `°`, `β`, `α`, `∥`, `⚡`, `🟢`, `🔴`) ร่วมกับ HTML Tags (`<sub>`, `<sup>`, `<strong>`) เสมอ
-- ตรวจสอบ Template Literals ทุกจุดต้องมี `$` นำหน้า เช่น `${vout.toFixed(2)}`
+### 4. ระบบบันทึกคะแนน Google Apps Script (GAS 1-Click & URL Sharing):
+- รองรับการแชร์ลิงก์พร้อมแนบพารามิเตอร์ URL: `?gas=<WEB_APP_URL>` หรือ `?endpoint=<WEB_APP_URL>` ช่วยให้ผู้เรียนไม่ต้องกรอก URL เอง
+- รองรับปุ่ม 1-Click Copy Code.gs และ 1-Click Download `Code.gs` ทุกแอป
 
 ### 5. การส่งออกไฟล์ CSV ภาษาไทย (UTF-8 BOM):
 - ต้องขึ้นต้นด้วยรหัส Byte Order Mark: `new Blob([String.fromCharCode(0xFEFF) + csvContent], { type: 'text/csv;charset=utf-8;' })`

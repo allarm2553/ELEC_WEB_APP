@@ -149,9 +149,38 @@ function serveStaticFile(filePath, res) {
   });
 }
 
-server.listen(PORT, () => {
-  console.log('================================================================');
-  console.log('  🚀 Electronics Web Learning Lab — Unified Master Portal');
-  console.log(`  🌐 Master Dashboard URL : http://localhost:${PORT}/`);
-  console.log('================================================================');
-});
+function startServer(port) {
+  server.listen(port, () => {
+    console.log('================================================================');
+    console.log('  🚀 Electronics Web Learning Lab — Unified Master Portal');
+    console.log(`  🌐 Master Dashboard URL : http://localhost:${port}/`);
+    console.log('================================================================');
+    console.log('  📚 Available Apps (Sub-paths & Direct Links):');
+    console.log(`  1.  Resistor & DC Circuits   -> http://localhost:${port}/resistor-sheet-app/`);
+    console.log(`  2.  Multimeter Simulator     -> http://localhost:${port}/multimeter_app/`);
+    console.log(`  3.  Oscilloscope Simulator   -> http://localhost:${port}/osc_apps/`);
+    console.log(`  4.  Diode Basics & Rectifier -> http://localhost:${port}/diode_app/`);
+    console.log(`  5.  BJT Transistor & DC Bias -> http://localhost:${port}/bjt_app/`);
+    console.log(`  6.  FET & MOSFET Learning    -> http://localhost:${port}/fet_apps/`);
+    console.log(`  7.  BJT Small-Signal AC      -> http://localhost:${port}/bjt_small_signal_app/`);
+    console.log(`  8.  FET Small-Signal AC      -> http://localhost:${port}/fet_small_signal/`);
+    console.log(`  9.  Diode Applications       -> http://localhost:${port}/diode_application/`);
+    console.log(`  10. Op-Amp Interactive Lab   -> http://localhost:${port}/opamp/`);
+    console.log('================================================================\n');
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Port ${port} in use, trying next port...]`);
+      const nextPort = port === 8080 ? 8088 : port === 8088 ? 3000 : port + 1;
+      setTimeout(() => {
+        server.close();
+        startServer(nextPort);
+      }, 300);
+    } else {
+      console.error('Server error:', err);
+    }
+  });
+}
+
+startServer(PORT);
