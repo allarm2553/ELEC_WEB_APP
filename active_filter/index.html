@@ -1,0 +1,3372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แอปการเรียนรู้วงจรกรองความถี่แบบแอคทีฟ (Op-Amp 741) — Active Filter Circuits Lab</title>
+  
+  <!-- Google Fonts & Font Awesome 6 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #050b14;
+      --bg-surface: #0a1322;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-bg-hover: rgba(30, 41, 59, 0.88);
+      --card-border: rgba(56, 189, 248, 0.2);
+      --card-border-hover: rgba(56, 189, 248, 0.5);
+      
+      --accent-cyan: #06b6d4;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-purple: #a855f7;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-body: 'Sarabun', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(56, 189, 248, 0.05) 0px, transparent 60%),
+        radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+    /* Top Navigation Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(10, 19, 34, 0.92);
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.85rem 2rem;
+    }
+
+    .header-container {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-main);
+    }
+
+    .btn-action:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-action.primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-action.primary:hover {
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.6);
+    }
+
+    /* Top Tab Bar Navigation (Matching Signal Analysis Prototype) */
+    .tab-bar-wrap {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.5rem 2rem;
+      position: sticky;
+      top: 68px;
+      z-index: 90;
+      backdrop-filter: blur(12px);
+    }
+
+    .tab-bar {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .nav-tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab-btn.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+    }
+
+    .nav-tab-btn.highlight {
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+    }
+
+    .nav-tab-btn.highlight.active {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: var(--accent-rose);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Topology Selection Tabs */
+    .topology-bar {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .topo-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 1.15rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .topo-tab:hover {
+      background: var(--card-bg-hover);
+      color: var(--text-main);
+      border-color: var(--accent-cyan);
+    }
+
+    .topo-tab.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.2));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+    }
+
+    .topo-tab i {
+      font-size: 1rem;
+      color: var(--accent-cyan);
+    }
+
+    /* Layout Grid */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 1100px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(12px);
+      margin-bottom: 1.25rem;
+      transition: border-color 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: var(--card-border-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #ffffff;
+    }
+
+    .card-title i {
+      color: var(--accent-cyan);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-cyan { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.4); }
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-amber { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-rose { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.4); }
+    .badge-purple { background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); border: 1px solid rgba(168, 85, 247, 0.4); }
+
+    /* Canvas Areas */
+    .canvas-container {
+      position: relative;
+      background: #020617;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .canvas-overlay-ctrls {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 0.4rem;
+      z-index: 10;
+    }
+
+    .canvas-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-family: var(--font-display);
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: all 0.2s;
+    }
+
+    .canvas-btn:hover {
+      background: var(--accent-cyan);
+      color: #020617;
+    }
+
+    /* Controls & Sliders */
+    .control-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-size: 0.9rem;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #1e293b;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+      border: 2px solid #ffffff;
+      transition: transform 0.1s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .preset-chip {
+      padding: 0.35rem 0.75rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-chip:hover {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    /* Live Parameters Dashboard Grid */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .param-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .param-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+    }
+
+    .param-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .param-value {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .param-unit {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-left: 0.2rem;
+    }
+
+    /* Mathematical Solver Steps */
+    .solver-step {
+      background: rgba(10, 19, 34, 0.7);
+      border-left: 4px solid var(--accent-cyan);
+      padding: 0.85rem 1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 0.75rem;
+    }
+
+    .solver-step-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .math-formula {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .math-highlight {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .math-fraction {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 0.3rem;
+      font-size: 0.82em;
+    }
+
+    .math-numerator {
+      border-bottom: 1px solid #94a3b8;
+      padding-bottom: 1px;
+    }
+
+    .math-denominator {
+      padding-top: 1px;
+    }
+
+    /* Oscilloscope Controls & Bezel */
+    .scope-box {
+      background: #020617;
+      border: 2px solid #1e293b;
+      border-radius: var(--radius-md);
+      padding: 0.5rem;
+      position: relative;
+    }
+
+    .scope-legend {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 6px;
+      margin-top: 0.4rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Audio Sweep Workbench */
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1.25rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Component Synthesizer Card */
+    .synth-box {
+      background: rgba(10, 19, 34, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .synth-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .synth-field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .synth-field input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      color: #ffffff;
+      padding: 0.45rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .synth-results {
+      padding: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    /* Input Field & Buttons for Student Info Form */
+    .input-field {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.25);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Quiz Options */
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .quiz-opt:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-cyan);
+    }
+
+    .quiz-opt.selected { background: rgba(14, 165, 233, 0.25); border-color: #0ea5e9; color: #38bdf8; font-weight: 600; }
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--accent-green);
+      color: #34d399;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: var(--accent-rose);
+      color: #fb7185;
+    }
+
+    .quiz-explain {
+      display: none;
+      background: rgba(10, 19, 34, 0.85);
+      border-left: 4px solid var(--accent-purple);
+      padding: 0.85rem 1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    /* Datasheet & History Table */
+    .datasheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .datasheet-table th, .datasheet-table td {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(6, 182, 212, 0.18);
+      text-align: left;
+    }
+
+    .datasheet-table th {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--accent-cyan);
+      font-weight: 600;
+      font-family: var(--font-display);
+    }
+
+    .datasheet-table tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .datasheet-table tr:hover {
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    /* Comparison Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .compare-table th, .compare-table td {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+
+    .compare-table th {
+      background: rgba(15, 23, 42, 0.85);
+      font-family: var(--font-display);
+      color: var(--accent-cyan);
+    }
+
+    .compare-table tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    footer {
+      border-top: 1px solid var(--card-border);
+      background: rgba(10, 19, 34, 0.9);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand-logo">
+        <div class="brand-icon">
+          <i class="fa-solid fa-filter"></i>
+        </div>
+        <div class="brand-text">
+          <h1>วงจรกรองความถี่แบบแอคทีฟ (Op-Amp 741 Active Filters Lab)</h1>
+          <p>LAB 14 • Active Filter Circuits Interactive Learning Lab with 741 Physical Limits</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-action" id="btn-audio-mute" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i class="fa-solid fa-volume-high"></i> <span>เสียง: เปิด</span>
+        </button>
+        <button class="btn-action" id="btn-reset-circuit" title="คืนค่าพารามิเตอร์เริ่มต้น">
+          <i class="fa-solid fa-rotate-left"></i> <span>รีเซ็ต</span>
+        </button>
+        <a href="../" class="btn-action primary" title="กลับสู่หน้าศูนย์รวมบทเรียน">
+          <i class="fa-solid fa-house"></i> <span>กลับสู่หน้าหลักรวม (Master Portal)</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tab Bar Navigation (5 Tabs System) -->
+  <div class="tab-bar-wrap">
+    <div class="tab-bar">
+      <button class="nav-tab-btn active" onclick="switchMainTab('tab-simulator', this)">
+        <i class="fa-solid fa-microchip"></i>
+        <span>1. วงจรกรองแอคทีฟ &amp; พารามิเตอร์จำลอง</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchMainTab('tab-bode-scope', this)">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>2. กราฟโบเด &amp; ออสซิลโลสโคป</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchMainTab('tab-math-synth', this)">
+        <i class="fa-solid fa-calculator"></i>
+        <span>3. การคำนวณสด &amp; ออกแบบค่า E12/E24</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchMainTab('tab-theory', this)">
+        <i class="fa-solid fa-book-open"></i>
+        <span>4. ทฤษฎี Passive vs Active Filter</span>
+      </button>
+      <button class="nav-tab-btn" onclick="switchMainTab('tab-audio-sweep', this)">
+        <i class="fa-solid fa-volume-high"></i>
+        <span>5. ฟังเสียงตอบสนองความถี่ (Audio Sweep)</span>
+      </button>
+      <button class="nav-tab-btn highlight" onclick="switchMainTab('tab-quiz', this)">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>6. แบบทดสอบ &amp; บันทึกผล Sheets</span>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- ============================================================== -->
+    <!-- TAB 1: ACTIVE FILTER SCHEMATICS & CIRCUIT CONTROLS             -->
+    <!-- ============================================================== -->
+    <section id="tab-simulator" class="tab-content active">
+      <!-- Filter Topologies Selector Bar -->
+      <div class="topology-bar" id="topo-bar">
+        <div class="topo-tab active" data-topo="lpf1">
+          <i class="fa-solid fa-arrow-down-wide-short"></i>
+          <span>1. 1st-Order Low-Pass (LPF)</span>
+        </div>
+        <div class="topo-tab" data-topo="hpf1">
+          <i class="fa-solid fa-arrow-up-wide-short"></i>
+          <span>2. 1st-Order High-Pass (HPF)</span>
+        </div>
+        <div class="topo-tab" data-topo="sallen_lpf">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>3. Sallen-Key 2nd-Order LPF</span>
+        </div>
+        <div class="topo-tab" data-topo="sallen_hpf">
+          <i class="fa-solid fa-stairs"></i>
+          <span>4. Sallen-Key 2nd-Order HPF</span>
+        </div>
+        <div class="topo-tab" data-topo="mfb_bpf">
+          <i class="fa-solid fa-arrows-to-dot"></i>
+          <span>5. MFB Band-Pass (BPF)</span>
+        </div>
+        <div class="topo-tab" data-topo="twin_notch">
+          <i class="fa-solid fa-bullseye"></i>
+          <span>6. Active Twin-T Notch (50/60Hz)</span>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <!-- Left: Schematic Canvas & Metrics -->
+        <div class="col-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-microchip"></i>
+                <span id="circuit-title">วงจรกรองความถี่ต่ำผ่านอันดับ 1 (Active LPF 1st Order)</span>
+              </div>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <span class="badge badge-cyan" id="opamp-model-badge">μA741 Core</span>
+                <span class="badge badge-green" id="opamp-state-badge">Linear Active</span>
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="schematic-canvas" width="680" height="340"></canvas>
+              <div class="canvas-overlay-ctrls">
+                <button class="canvas-btn" id="btn-toggle-pinout"><i class="fa-solid fa-table-columns"></i> DIP-8 Pinout</button>
+                <button class="canvas-btn" id="btn-toggle-flow"><i class="fa-solid fa-wave-square"></i> กระแสไฟ</button>
+              </div>
+            </div>
+            <div style="margin-top:0.65rem; display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted);">
+              <span><i class="fa-solid fa-bolt" style="color:var(--accent-amber);"></i> ไฟเลี้ยงคู่: <strong>±15.0V</strong> (Pin 7 = +15V, Pin 4 = -15V)</span>
+              <span><i class="fa-solid fa-shield-halved" style="color:var(--accent-cyan);"></i> แรงดันอิ่มตัว Vsat: <strong>±13.5V</strong></span>
+            </div>
+          </div>
+
+          <!-- Parameter Summary Cards -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-gauge"></i>
+                <span>พารามิเตอร์วงจรสด (Live Circuit Parameters)</span>
+              </div>
+              <span class="badge badge-green">Real-Time Solver</span>
+            </div>
+            <div class="param-grid">
+              <div class="param-card">
+                <div class="param-label">ความถี่คัตออฟ (fc/f0)</div>
+                <div class="param-value" id="card-fc">1.59 <span class="param-unit">kHz</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">เกนแถบผ่าน (Av)</div>
+                <div class="param-value" id="card-av">2.00 <span class="param-unit">เท่า</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">เกนเดซิเบล (dB)</div>
+                <div class="param-value" id="card-av-db">+6.02 <span class="param-unit">dB</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">เกน ณ ความถี่ทดสอบ</div>
+                <div class="param-value" id="card-gain-f">0.94 <span class="param-unit">เท่า</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">แรงดันออก (Vout p-p)</div>
+                <div class="param-value" id="card-vout">1.88 <span class="param-unit">V</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">มุมเลื่อนเฟส (θ)</div>
+                <div class="param-value" id="card-phase">-62.1 <span class="param-unit">°</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">ความชันลดทอน</div>
+                <div class="param-value" id="card-q">-20 <span class="param-unit">dB/dec</span></div>
+              </div>
+              <div class="param-card">
+                <div class="param-label">ขีดจำกัด Slew Rate</div>
+                <div class="param-value" id="card-slew-limit">84.9 <span class="param-unit">kHz</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Circuit Controls & Sliders -->
+        <div class="col-right">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-sliders"></i>
+                <span>พารามิเตอร์วงจร (Circuit Controls)</span>
+              </div>
+              <span class="badge badge-cyan" id="mode-badge">First-Order LPF</span>
+            </div>
+
+            <div class="control-group" id="group-r1">
+              <div class="control-label">
+                <span id="lbl-r1">ตัวต้านทานทางความถี่ (R):</span>
+                <span class="control-value" id="val-r1">10.0 kΩ</span>
+              </div>
+              <input type="range" id="slider-r1" min="1" max="100" step="0.5" value="10">
+            </div>
+
+            <div class="control-group" id="group-r2" style="display:none;">
+              <div class="control-label">
+                <span id="lbl-r2">ตัวต้านทานตัวที่สอง (R2):</span>
+                <span class="control-value" id="val-r2">10.0 kΩ</span>
+              </div>
+              <input type="range" id="slider-r2" min="1" max="100" step="0.5" value="10">
+            </div>
+
+            <div class="control-group" id="group-rf">
+              <div class="control-label">
+                <span id="lbl-rf">ตัวต้านทานป้อนกลับ (Rf):</span>
+                <span class="control-value" id="val-rf">10.0 kΩ</span>
+              </div>
+              <input type="range" id="slider-rf" min="0" max="100" step="0.5" value="10">
+            </div>
+
+            <div class="control-group" id="group-rin">
+              <div class="control-label">
+                <span id="lbl-rin">ตัวต้านทานขาอินพุตลบ (R1):</span>
+                <span class="control-value" id="val-rin">10.0 kΩ</span>
+              </div>
+              <input type="range" id="slider-rin" min="1" max="50" step="0.5" value="10">
+            </div>
+
+            <div class="control-group" id="group-c1">
+              <div class="control-label">
+                <span id="lbl-c1">ตัวเก็บประจุทางความถี่ (C):</span>
+                <span class="control-value" id="val-c1">10.0 nF</span>
+              </div>
+              <input type="range" id="slider-c1" min="0.1" max="100" step="0.1" value="10">
+            </div>
+
+            <div class="control-group" id="group-c2" style="display:none;">
+              <div class="control-label">
+                <span id="lbl-c2">ตัวเก็บประจุตัวที่สอง (C2):</span>
+                <span class="control-value" id="val-c2">10.0 nF</span>
+              </div>
+              <input type="range" id="slider-c2" min="0.1" max="100" step="0.1" value="10">
+            </div>
+
+            <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:0.75rem; margin-top:0.75rem;">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>ความถี่สัญญาณเข้า (Signal Frequency f):</span>
+                  <span class="control-value" id="val-freq" style="color:#facc15;">1.00 kHz</span>
+                </div>
+                <input type="range" id="slider-freq" min="1" max="600" step="1" value="300">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label">
+                  <span>แอมพลิจูดสัญญาณเข้า (Vin Peak-to-Peak):</span>
+                  <span class="control-value" id="val-amp" style="color:#facc15;">2.00 Vp-p</span>
+                </div>
+                <input type="range" id="slider-amp" min="0.2" max="12.0" step="0.2" value="2.0">
+              </div>
+            </div>
+
+            <!-- Op-Amp 741 Physical Model Toggle -->
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.6); padding:0.6rem 0.85rem; border-radius:8px; margin-top:0.5rem;">
+              <div>
+                <div style="font-size:0.82rem; font-weight:700;">โมเดลจำลอง Op-Amp 741</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">GBW = 1MHz, Slew Rate = 0.5V/μs</div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; font-size:0.8rem;">
+                <input type="checkbox" id="chk-real-model" checked>
+                <span>ใช้ขีดจำกัด 741 จริง</span>
+              </label>
+            </div>
+
+            <!-- Quick Presets -->
+            <div style="margin-top:0.85rem;">
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.35rem;">ชุดพารามิเตอร์สำเร็จรูป (Quick Presets):</div>
+              <div class="preset-chips">
+                <div class="preset-chip" data-preset="subwoofer"><i class="fa-solid fa-drum"></i> Subwoofer LPF (120Hz)</div>
+                <div class="preset-chip" data-preset="voice"><i class="fa-solid fa-microphone"></i> Voice Band (300Hz-3.4kHz)</div>
+                <div class="preset-chip" data-preset="hum50"><i class="fa-solid fa-plug-circle-xmark"></i> ดักเสียงฮัม 50Hz Notch</div>
+                <div class="preset-chip" data-preset="butter1k"><i class="fa-solid fa-chart-area"></i> Butterworth 2nd 1kHz</div>
+                <div class="preset-chip" data-preset="ultrasonic"><i class="fa-solid fa-bullhorn"></i> ตัดสัญญาณแหลม 20kHz</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 2: BODE PLOT & OSCILLOSCOPE                                -->
+    <!-- ============================================================== -->
+    <section id="tab-bode-scope" class="tab-content">
+      <div class="lab-grid">
+        <!-- Left: Bode Plot -->
+        <div class="col-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>การตอบสนองเชิงความถี่ (Bode Plot: Magnitude & Phase)</span>
+              </div>
+              <div style="display:flex; gap:0.4rem;">
+                <span class="badge badge-purple" id="bode-rolloff-badge">-20 dB/decade</span>
+                <button class="canvas-btn" id="btn-toggle-real741" title="เปิด/ปิดการจำลองผลกระทบของ 741 GBW">
+                  <i class="fa-solid fa-circle-dot"></i> เปรียบเทียบ 741 จริง
+                </button>
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="bode-canvas" width="680" height="320"></canvas>
+            </div>
+            <div style="margin-top:0.65rem; display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-muted); font-family:var(--font-mono);">
+              <span><span style="color:#38bdf8;">―</span> ขนาดเกน (Magnitude dB)</span>
+              <span><span style="color:#a855f7;">- -</span> มุมเลื่อนเฟส (Phase Shift °)</span>
+              <span><span style="color:#f43f5e;">·····</span> ข้อจำกัด 741 (GBW Droop)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dual-Trace Oscilloscope -->
+        <div class="col-right">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-tv"></i>
+                <span>ออสซิลโลสโคป 2 แชนแนล (CH1 Input / CH2 Output)</span>
+              </div>
+              <span class="badge badge-amber" id="slew-status-badge">Slew: OK</span>
+            </div>
+            <div class="scope-box">
+              <canvas id="scope-canvas" width="660" height="260"></canvas>
+              <div class="scope-legend">
+                <div class="legend-item">
+                  <div class="legend-dot" style="background:#facc15;"></div>
+                  <span>CH1 (Vin): <strong id="scope-v1-readout">2.00 Vp-p</strong></span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dot" style="background:#06b6d4;"></div>
+                  <span>CH2 (Vout): <strong id="scope-v2-readout">1.88 Vp-p</strong></span>
+                </div>
+                <div class="legend-item">
+                  <i class="fa-solid fa-clock" style="color:var(--text-muted);"></i>
+                  <span>Phase: <strong id="scope-phase-readout">-62.1°</strong></span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:0.75rem; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.8rem; color:var(--text-muted);">กดฟังเสียงสัญญาณความถี่ปัจจุบันได้ทันที:</span>
+              <button class="btn-action primary" onclick="playTone(state.freq, 0.6)">
+                <i class="fa-solid fa-play"></i> <span>ฟังเสียงความถี่นี้</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 3: LIVE STEP-BY-STEP MATH SOLVER & SYNTHESIZER             -->
+    <!-- ============================================================== -->
+    <section id="tab-math-synth" class="tab-content">
+      <div class="lab-grid">
+        <!-- Left: Step-by-Step Solver -->
+        <div class="col-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-square-root-variable"></i>
+                <span>การคำนวณสดทีละขั้นตอน (Live Step-by-Step Math Solver)</span>
+              </div>
+              <span class="badge badge-purple">Math Engine</span>
+            </div>
+            <div id="solver-content">
+              <!-- Dynamically rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Component Synthesizer -->
+        <div class="col-right">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-calculator"></i>
+                <span>เครื่องมือช่วยคำนวณออกแบบ (Component Synthesizer)</span>
+              </div>
+              <span class="badge badge-cyan">E12/E24 Standard</span>
+            </div>
+            <div class="synth-box">
+              <div class="synth-inputs">
+                <div class="synth-field">
+                  <label>ความถี่คัตออฟเป้าหมาย (Desired fc):</label>
+                  <div style="display:flex; gap:0.4rem;">
+                    <input type="number" id="synth-target-fc" value="2.5" step="0.1" min="0.01">
+                    <select id="synth-fc-unit" style="background:#0f172a; color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:6px; padding:0 0.4rem; font-family:var(--font-mono);">
+                      <option value="1">Hz</option>
+                      <option value="1000" selected>kHz</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="synth-field">
+                  <label>อัตราขยายเป้าหมาย (Desired Av):</label>
+                  <input type="number" id="synth-target-gain" value="2.0" step="0.1" min="1.0">
+                </div>
+              </div>
+              <button class="btn-action primary" id="btn-run-synth" style="width:100%; justify-content:center; margin-bottom:0.75rem;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> คำนวณค่า R & C มาตรฐาน
+              </button>
+
+              <div class="synth-results" id="synth-output">
+                <div style="color:var(--text-muted); text-align:center;">กดปุ่มเพื่อคำนวณค่าอุปกรณ์มาตรฐานในท้องตลาด</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 4: THEORY & COMPARISON TABLE                               -->
+    <!-- ============================================================== -->
+    <section id="tab-theory" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-book-open"></i>
+            <span>ทฤษฎีเชิงลึกและการเปรียบเทียบ: วงจรกรองพาสซีฟ vs แอคทีฟ และข้อจำกัดของ Op-Amp 741</span>
+          </div>
+        </div>
+
+        <div style="color:#cbd5e1; font-size:0.9rem; line-height:1.7;">
+          <p><strong>วงจรกรองความถี่แบบแอคทีฟ (Active Filters)</strong> คือวงจรกรองที่นำอุปกรณ์ขยายสัญญาณ เช่น ออปแอมป์ (Operational Amplifier) เข้ามาทำงานร่วมกับตัวต้านทาน ($R$) และตัวเก็บประจุ ($C$) โดยมีข้อได้เปรียบที่โดดเด่นเหนือวงจรกรองแบบพาสซีฟ (Passive Filters) ดังนี้:</p>
+          
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>คุณสมบัติเปรียบเทียบ</th>
+                <th>Passive Filter (RC, RL, RLC)</th>
+                <th>Active Filter ด้วย Op-Amp 741</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ผลกระทบจากโหลด (Loading Effect)</strong></td>
+                <td>มีผลมาก เมื่อต่อโหลด $R_L$ หรือต่อพ่วงหลาย Stage ค่า $f_c$ จะเลื่อน</td>
+                <td><strong>แทบไม่มีผล</strong> เนื่องจากออปแอมป์มี $R_{in}$ สูงมาก และ $R_{out}$ ต่ำมาก (ทำหน้าที่เป็น Buffer ในตัว)</td>
+              </tr>
+              <tr>
+                <td><strong>อัตราขยายในแถบผ่าน (Passband Gain)</strong></td>
+                <td>$A_v \le 1$ เสมอ (มีการลดทอนสัญญาณ)</td>
+                <td><strong>สามารถขยายสัญญาณได้ ($A_v \ge 1$)</strong> ปรับแต่งเกนได้อิสระด้วย $R_f / R_1$</td>
+              </tr>
+              <tr>
+                <td><strong>การใช้ขดลวดเหนี่ยวนำ (Inductor - L)</strong></td>
+                <td>จำเป็นต้องใช้ $L$ สำหรับวงจร BPF/Notch หรือความชันอันดับ 2 ขึ้นไป ซึ่ง $L$ ตัวใหญ่ หนัก และมีสนามแม่เหล็กรบกวน</td>
+                <td><strong>ไม่ต้องใช้ขดลวด $L$ เลย</strong> ใช้วงจร Sallen-Key หรือ MFB จำลองคุณสมบัติเรโซแนนซ์ได้ด้วย $R$ และ $C$</td>
+              </tr>
+              <tr>
+                <td><strong>ข้อจำกัดความถี่สูง (High Frequency Limit)</strong></td>
+                <td>ทำงานได้ถึงย่านความถี่สูงมาก (RF) ไม่ถูกจำกัดด้วยคุณสมบัติไอซี</td>
+                <td>ถูกจำกัดด้วย <strong>GBW ($\approx 1\text{ MHz}$)</strong> และ <strong>Slew Rate ($0.5\text{ V/}\mu\text{s}$)</strong> ของ 741</td>
+              </tr>
+              <tr>
+                <td><strong>แหล่งจ่ายพลังงาน</strong></td>
+                <td>ไม่ต้องใช้ไฟเลี้ยง (No Power Supply required)</td>
+                <td>จำเป็นต้องใช้แหล่งจ่ายไฟตรง (มักเป็นไฟเลี้ยงคู่ $\pm 12\text{V}$ ถึง $\pm 15\text{V}$)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 5: AUDIO SWEEP PLAYGROUND                                  -->
+    <!-- ============================================================== -->
+    <section id="tab-audio-sweep" class="tab-content">
+      <!-- Web Audio Frequency Sweep Bar -->
+      <div class="audio-bar" style="margin-bottom: 1.5rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <i class="fa-solid fa-headphones" style="font-size:1.4rem; color:var(--accent-cyan);"></i>
+          <div>
+            <div style="font-size:0.95rem; font-weight:700;">ฟังเสียงจริงผ่าน Web Audio API (Live Audio Sweep)</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">ทดสอบฟังการตอบสนองความถี่ของวงจรกรองแบบสดตามค่าตัดความถี่ fc และชนิดวงจรกรอง</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-action" id="btn-audio-listen" onclick="playTone(state.freq, 0.7)">
+            <i class="fa-solid fa-play"></i> <span>ฟังเสียงความถี่นี้</span>
+          </button>
+          <button class="btn-action primary" id="btn-audio-sweep" onclick="runFrequencySweep()">
+            <i class="fa-solid fa-water"></i> <span>กวาดความถี่ (20Hz-10kHz)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 1.5rem; text-align: center;">
+        <h3 style="margin-bottom: 0.75rem; color: var(--accent-cyan);"><i class="fa-solid fa-wave-square"></i> การตอบสนองทางเสียงของวงจรกรองความถี่</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 800px; margin: 0 auto 1.25rem;">
+          การฟังเสียงจริงช่วยให้เข้าใจการทำงานของตัวกรองได้อย่างลึกซึ้ง: วงจร Low-Pass จะได้ยินเฉพาะเสียงทุ้ม (Bass), High-Pass จะได้ยินเสียงแหลม (Treble), Band-Pass จะได้ยินเฉพาะช่วงเสียงกลาง (Voice band), และ Twin-T Notch จะตัดเสียงฮัมความถี่ 50Hz/60Hz ได้อย่างเงียบสนิท
+        </p>
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+          <button class="btn-action" onclick="playTone(100, 1.0)"><i class="fa-solid fa-volume-low"></i> โทนเสียงต่ำ 100 Hz</button>
+          <button class="btn-action" onclick="playTone(1000, 1.0)"><i class="fa-solid fa-volume-high"></i> โทนเสียงกลาง 1,000 Hz</button>
+          <button class="btn-action" onclick="playTone(5000, 1.0)"><i class="fa-solid fa-volume-high"></i> โทนเสียงแหลม 5,000 Hz</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 6: STANDARDIZED QUIZ & GOOGLE SHEETS EVALUATION            -->
+    <!-- ============================================================== -->
+    <section id="tab-quiz" class="tab-content">
+      <!-- 2-Columns Layout: Left = Quiz (10 Questions), Right = Student Info & Submission -->
+      <div class="lab-grid">
+        <!-- Left: Quiz (10 Questions) -->
+        <div class="col-left">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>แบบทดสอบประเมินความรู้วงจรกรองแอคทีฟ (10 ข้อ)</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <span style="font-family:var(--font-mono); font-size:0.9rem; color:var(--accent-cyan);">คะแนน: <strong id="quiz-score">0</strong> / 10</span>
+                <button class="action-btn" id="btn-reset-quiz" onclick="resetQuiz()"><i class="fa-solid fa-rotate-left"></i> เริ่มใหม่</button>
+              </div>
+            </div>
+
+            <div id="quiz-container">
+              <!-- Dynamically injected via JavaScript -->
+            </div>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+              <button class="btn-submit" onclick="checkActiveQuizScore()" style="background:linear-gradient(135deg, #0284c7, #0369a1); border-color:#38bdf8;"><i class="fa-solid fa-list-check"></i> ตรวจสอบคะแนน</button>
+              <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
+              <button class="btn-submit" onclick="submitQuizToSheets()"><i class="fa-solid fa-paper-plane"></i> บันทึกผลสอบลง Google Sheets</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Student Info & Submission History (Matching Image 3) -->
+        <div class="col-right">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-cyan);"></i>
+                <span>ข้อมูลผู้เรียนและประวัติการส่งคะแนน</span>
+              </div>
+            </div>
+
+            <!-- Student ID, Name-Surname, Class/Room Form -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.85rem;">
+              <div>
+                <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">รหัสประจำตัวนักเรียน:</label>
+                <input type="text" id="input-student-id" class="input-field" placeholder="เช่น 66301040001" style="width:100%;">
+              </div>
+              <div>
+                <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
+                <input type="text" id="input-student-name" class="input-field" placeholder="เช่น นายสมศักดิ์ วงจรงาม" style="width:100%;">
+              </div>
+            </div>
+
+            <div style="margin-bottom:0.85rem;">
+              <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม (ห้อง):</label>
+              <input type="text" id="input-student-class" class="input-field" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์ ห้อง 1" style="width:100%;">
+            </div>
+
+            <!-- Google Apps Script Web App URL & Teacher Actions -->
+            <div style="margin-bottom:1.1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem; flex-wrap:wrap; gap:4px;">
+                <label style="font-size:0.82rem; color:var(--text-muted);">Google Apps Script Web App URL:</label>
+                <div style="display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap;">
+                  <a href="./Code.gs" download="Code_active_filter.gs" title="ดาวน์โหลดไฟล์ Code.gs ประจำบทนี้" style="padding:2px 8px; font-size:0.75rem; background:rgba(59,130,246,0.2); border:1px solid #3b82f6; color:#93c5fd; border-radius:4px; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                    <i class="fa-solid fa-download"></i> โหลด Code.gs
+                  </a>
+                  <button type="button" onclick="copyCodeGsContent('active_filter')" title="คัดลอกโค้ด Code.gs ไปวางใน Google Apps Script" style="padding:2px 8px; font-size:0.75rem; background:rgba(168,85,247,0.2); border:1px solid #a855f7; color:#d8b4fe; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                    <i class="fa-solid fa-copy"></i> คัดลอก Code.gs
+                  </button>
+                  <button type="button" id="btn-test-gas" onclick="testGasConnection()" title="ทดสอบการเชื่อมต่อกับ Google Apps Script Web App" style="padding:2px 8px; font-size:0.75rem; background:rgba(234,179,8,0.2); border:1px solid #eab308; color:#fde047; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                    <i class="fa-solid fa-bolt"></i> ทดสอบการเชื่อมต่อ
+                  </button>
+                  <button type="button" onclick="copyStudentShareLink('active_filter')" title="คัดลอกลิงก์ที่แนบ Google Apps Script ส่งให้นักเรียน" style="padding:2px 8px; font-size:0.75rem; background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#6ee7b7; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                    <i class="fa-solid fa-share-nodes"></i> คัดลอกลิงก์ให้นักเรียน
+                  </button>
+                </div>
+              </div>
+              <input type="url" id="gas-url" class="input-field" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; font-family:var(--font-mono); font-size:0.78rem;">
+            </div>
+
+            <!-- Session History Table -->
+            <div style="font-size:0.85rem; font-weight:600; color:var(--text-muted); margin-bottom:0.55rem;">
+              <i class="fa-solid fa-list-check"></i> ประวัติการส่งคะแนนในเซสชัน:
+            </div>
+            <div style="overflow-y:auto; max-height:340px; border-radius:var(--radius-sm); border:1px solid rgba(255,255,255,0.1);">
+              <table class="datasheet-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th>วัน-เวลา</th>
+                    <th>ชื่อผู้เรียน</th>
+                    <th>กิจกรรม</th>
+                    <th>คะแนน</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <tr>
+                    <td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">ยังไม่มีประวัติการส่งคะแนน</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Interactive Electronics Web Learning Labs — สื่อการเรียนการสอนและห้องปฏิบัติการวิศวกรรมอิเล็กทรอนิกส์เสมือนจริง</p>
+    <p style="margin-top:0.3rem;">HTML5 Canvas Physics Engine • Web Audio API Synthesizer • Google Apps Script Integration</p>
+  </footer>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    /* ===================================================================
+       Active Filter Circuits (Op-Amp 741) Mathematical & Visual Engine
+       =================================================================== */
+
+    // Application State
+    const state = {
+      activeTab: 'tab-simulator',
+      topology: 'lpf1',        // lpf1, hpf1, sallen_lpf, sallen_hpf, mfb_bpf, twin_notch
+      r1: 10000,               // Ohms
+      r2: 10000,               // Ohms (for 2nd-order / MFB)
+      rf: 10000,               // Ohms (Feedback resistor)
+      rin: 10000,              // Ohms (Inverting leg input resistor)
+      c1: 10e-9,               // Farads (10 nF)
+      c2: 10e-9,               // Farads
+      freq: 1000,              // Current signal frequency (Hz)
+      amp: 2.0,                // Input amplitude Vp-p
+      useReal741: true,        // Toggle 741 physical limitations (GBW, Slew rate, Vsat)
+      gbw: 1.0e6,              // Gain-Bandwidth Product (1 MHz)
+      slewRate: 0.5e6,         // Slew Rate (0.5 V/μs = 500,000 V/s)
+      vSupply: 15.0,           // ±15V
+      vSat: 13.5,              // ±13.5V saturation
+      showPinout: false,       // Toggle DIP-8 Pinout vs Schematic
+      showFlow: true,          // Animate electron flow
+      soundEnabled: true,
+      audioCtx: null,
+      isSweeping: false,
+      quiz: {
+        score: 0,
+        answered: {}
+      },
+      history: []
+    };
+
+    // Standard E12 Series
+    const E12_SERIES = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+
+    // Quiz Questions Data (10 Thai questions)
+    const QUIZ_DATA = [
+      {
+        q: "1. ข้อใดคือความแตกต่างหลักที่สำคัญที่สุดระหว่าง Active Filter และ Passive Filter?",
+        options: [
+          "A. Active Filter จำเป็นต้องใช้ขดลวดเหนี่ยวนำ (L) ขนาดใหญ่เสมอ",
+          "B. Active Filter สามารถขยายสัญญาณ (Av ≥ 1) และตัดปัญหา Loading Effect ได้",
+          "C. Passive Filter ต้องต่อแหล่งจ่ายไฟเลี้ยงคู่ ±15V เสมอ",
+          "D. Active Filter ทำงานได้เฉพาะย่านความถี่วิทยุ (RF) สูงกว่า 100 MHz"
+        ],
+        ans: 1,
+        explain: "Active Filter ใช้ออปแอมป์ซึ่งมีอินพุตอิมพีแดนซ์สูงมากและเอาต์พุตอิมพีแดนซ์ต่ำมาก จึงขจัดปัญหา Loading Effect และสามารถกำหนดเกนขยายสัญญาณในตัวได้โดยไม่ต้องใช้ขดลวด L"
+      },
+      {
+        q: "2. วงจรกรองความถี่ต่ำผ่านอันดับ 1 (1st-Order Active LPF) มีอัตราการลดทอน (Roll-off Slope) เท่าใด?",
+        options: [
+          "A. -6 dB/decade หรือ -2 dB/octave",
+          "B. -20 dB/decade หรือ -6 dB/octave",
+          "C. -40 dB/decade หรือ -12 dB/octave",
+          "D. -60 dB/decade หรือ -18 dB/octave"
+        ],
+        ans: 1,
+        explain: "วงจรกรองอันดับ 1 (1st-Order) จะมีความชันในการลดทอนเท่ากับ -20 dB/decade (หรือ -6 dB/octave) ในขณะที่อันดับ 2 จะชันเป็น 2 เท่าคือ -40 dB/decade"
+      },
+      {
+        q: "3. ณ ความถี่คัตออฟ (Cutoff Frequency: fc) ของวงจรกรอง LPF อัตราขยายแรงดันจะมีค่าลดลงกี่เดซิเบลจากเกนสูงสุด?",
+        options: [
+          "A. ลดลง -1 dB",
+          "B. ลดลง -3 dB (เหลือประมาณ 70.7% ของเกนสูงสุด)",
+          "C. ลดลง -6 dB",
+          "D. ลดลง -20 dB"
+        ],
+        ans: 1,
+        explain: "ณ จุดคัตออฟ fc กำลังไฟฟ้าจะลดลงเหลือครึ่งหนึ่ง (Half-power point) ซึ่งคิดเป็นอัตราขยายแรงดันลดลง -3 dB หรือคิดเป็น 1/√2 ≈ 0.707 เท่าของเกนแถบผ่าน"
+      },
+      {
+        q: "4. วงจรกรองแบบ Sallen-Key ตอบสนองแบบ Butterworth ให้คุณสมบัติเด่นในข้อใด?",
+        options: [
+          "A. แถบความถี่ผ่านมีความกระเพื่อม (Ripple) สูงมาก",
+          "B. มีการตอบสนองที่แบนราบที่สุดในแถบความถี่ผ่าน (Maximally Flat Passband) ค่า Q = 0.707",
+          "C. เฟสจะคงที่ตลอดทุกย่านความถี่",
+          "D. มีเกนขยายอนันต์"
+        ],
+        ans: 1,
+        explain: "การตอบสนองแบบ Butterworth (Q = 1/√2 ≈ 0.707) ให้แถบผ่านที่แบนราบที่สุดโดยไม่มีการกระเพื่อม (No Passband Ripple) นิยมใช้ในงานระบบเสียงและเครื่องมือวัด"
+      },
+      {
+        q: "5. หากใช้ออปแอมป์ 741 ซึ่งมี Slew Rate = 0.5 V/μs ขยายสัญญาณไซน์ 100 kHz ขนาด 5 Vpeak จะเกิดสิ่งใดขึ้น?",
+        options: [
+          "A. สัญญาณเอาต์พุตจะยังเป็นคลื่นไซน์คมชัดสมบูรณ์",
+          "B. เกิด Slew-Rate Distortion คลื่นไซน์จะบิดเบี้ยวกลายเป็นคลื่นสามเหลี่ยมเนื่องจากออปแอมป์ตอบสนองไม่ทัน",
+          "C. ออปแอมป์จะหยุดทำงานและตัดวงจรทันที",
+          "D. ความถี่ของสัญญาณเอาต์พุตจะลดลงเหลือ 50 kHz"
+        ],
+        ans: 1,
+        explain: "ความถี่สูงสุดที่ไม่เกิดความเพี้ยนจาก Slew Rate คือ fmax = SR / (2π · Vp) = 500,000 / (2π · 5) ≈ 15.9 kHz เมื่อป้อน 100 kHz อัตราการเปลี่ยนแปลงแรงดันจะเกินขีดจำกัด คลื่นไซน์จึงเพี้ยนกลายเป็นคลื่นสามเหลี่ยม"
+      },
+      {
+        q: "6. ข้อดีของการใช้วงจรกรองแบบ Multiple-Feedback (MFB) Band-Pass Filter คืออะไร?",
+        options: [
+          "A. สามารถสร้างวงจรกรองแถบความถี่ผ่าน (BPF) ได้โดยไม่ต้องพึ่งพาขดลวดเหนี่ยวนำ (L)",
+          "B. ไม่ต้องใช้ตัวเก็บประจุในวงจรเลย",
+          "C. ทำงานได้โดยไม่ต้องต่อไฟเลี้ยง",
+          "D. สามารถกรองสัญญาณ DC ได้อย่างเดียว"
+        ],
+        ans: 0,
+        explain: "วงจร MFB Band-Pass ใช้โครงข่ายตัวต้านทานและตัวเก็บประจุคู่กับออปแอมป์สร้างเรโซแนนซ์ ทำให้สามารถกรองแถบความถี่ได้โดยไม่ต้องใช้ขดลวดเหนี่ยวนำ L ซึ่งเทอะทะและมีสัญญาณรบกวน"
+      },
+      {
+        q: "7. วงจร Active Twin-T Notch Filter นิยมนำไปประยุกต์ใช้งานในกรณีใดมากที่สุด?",
+        options: [
+          "A. ใช้กำเนิดสัญญาณวิทยุ AM",
+          "B. ใช้ดักตัดและกำจัดสัญญาณรบกวนความถี่สายส่งไฟฟ้า 50 Hz หรือ 60 Hz (Power Line Hum)",
+          "C. ใช้ขยายสัญญาณไมโครโฟนความถี่สูง",
+          "D. ใช้แปลงสัญญาณไซน์เป็นสี่เหลี่ยม"
+        ],
+        ans: 1,
+        explain: "Twin-T Notch Filter มีคุณสมบัติตัดความถี่แคบๆ ได้ลึกมาก (Band-Stop) จึงนิยมใช้กำจัดเสียงฮัมความถี่ 50 Hz หรือ 60 Hz จากระบบไฟบ้านในเครื่องมือวัดและเครื่องเสียง"
+      },
+      {
+        q: "8. เกนแถบผ่าน (Passband Gain: Av) ของวงจร Active Low-Pass แบบ Non-Inverting คำนวณจากสูตรใด?",
+        options: [
+          "A. Av = - Rf / R1",
+          "B. Av = 1 + (Rf / R1)",
+          "C. Av = 1 / (2πRC)",
+          "D. Av = Rf · R1"
+        ],
+        ans: 1,
+        explain: "เนื่องจากสัญญาณเข้าถูกป้อนเข้าที่ขา Non-inverting (+) เกนแถบผ่านของออปแอมป์จึงเท่ากับ Av = 1 + (Rf / R1)"
+      },
+      {
+        q: "9. ผลกระทบของ Gain-Bandwidth Product (GBW = 1 MHz) ของออปแอมป์ 741 ส่งผลต่อวงจรกรองอย่างไร?",
+        options: [
+          "A. ทำให้อัตราขยายที่ความถี่สูงลดลงเร็วกว่าทฤษฎีอุดมคติ (High-frequency gain droop)",
+          "B. ทำให้ความถี่คัตออฟเลื่อนต่ำลงเสมอ",
+          "C. ทำให้เฟสของสัญญาณกลายเป็น 0 องศาตลอดเวลา",
+          "D. ไม่มีผลกระทบใดๆ ต่อการกรองความถี่"
+        ],
+        ans: 0,
+        explain: "เนื่องจาก Op-Amp 741 มีเกนวงเปิด (Open-loop Gain) ที่เริ่มตกลงตั้งแต่ความถี่ต่ำมาก เมื่อความถี่สัญญาณเข้าสูงขึ้น ผลคูณเกนและแบนด์วิดท์จะจำกัด ทำให้เกนจริงตกลงที่ย่านความถี่สูง"
+      },
+      {
+        q: "10. หากต้องการออกแบบวงจร 1st-Order Active LPF ให้มีความถี่คัตออฟ fc = 1.59 kHz โดยเลือกใช้ C = 10 nF จะต้องใช้ตัวต้านทาน R ค่าเท่าใด?",
+        options: [
+          "A. 1.0 kΩ",
+          "B. 10.0 kΩ",
+          "C. 100 kΩ",
+          "D. 4.7 kΩ"
+        ],
+        ans: 1,
+        explain: "จากสูตร R = 1 / (2π · fc · C) = 1 / (2π · 1592 · 10×10⁻⁹) ≈ 10,000 Ω = 10.0 kΩ"
+      }
+    ];
+
+    /* ===================================================================
+       Core Mathematical Solvers for Active Filter Topologies
+       =================================================================== */
+
+    function calculateFilterParameters() {
+      const { topology, r1, r2, rf, rin, c1, c2, freq, amp, useReal741, gbw, slewRate, vSupply, vSat } = state;
+      let fc = 0;
+      let f0 = 0;
+      let passGain = 1.0;
+      let passGainDb = 0;
+      let gainAtFreq = 1.0;
+      let gainAtFreqDb = 0;
+      let phaseDeg = 0;
+      let slopeStr = '-20 dB/decade';
+      let qFactor = 0.707;
+      let bw = 0;
+      let isClipped = false;
+      let isSlewLimited = false;
+
+      // Passband Gain Av = 1 + (Rf / Rin) for Non-inverting
+      passGain = 1.0 + (rf / rin);
+      passGainDb = 20 * Math.log10(Math.max(passGain, 0.0001));
+
+      switch (topology) {
+        case 'lpf1': {
+          fc = 1 / (2 * Math.PI * r1 * c1);
+          slopeStr = '-20 dB/decade';
+          const ratio = freq / fc;
+          gainAtFreq = passGain / Math.sqrt(1 + ratio * ratio);
+          phaseDeg = -Math.atan(ratio) * (180 / Math.PI);
+          break;
+        }
+        case 'hpf1': {
+          fc = 1 / (2 * Math.PI * r1 * c1);
+          slopeStr = '+20 dB/decade';
+          const ratio = freq / fc;
+          gainAtFreq = (passGain * ratio) / Math.sqrt(1 + ratio * ratio);
+          phaseDeg = 90 - Math.atan(ratio) * (180 / Math.PI);
+          break;
+        }
+        case 'sallen_lpf': {
+          fc = 1 / (2 * Math.PI * Math.sqrt(r1 * r2 * c1 * c2));
+          slopeStr = '-40 dB/decade';
+          const dVal = (c2 * (r1 + r2) + r1 * c1 * (1 - passGain)) / Math.sqrt(r1 * r2 * c1 * c2);
+          qFactor = 1 / Math.max(dVal, 0.05);
+          const fRatio = freq / fc;
+          const denom = Math.sqrt(Math.pow(1 - fRatio * fRatio, 2) + Math.pow(fRatio / qFactor, 2));
+          gainAtFreq = passGain / Math.max(denom, 0.0001);
+          phaseDeg = -Math.atan2(fRatio / qFactor, 1 - fRatio * fRatio) * (180 / Math.PI);
+          break;
+        }
+        case 'sallen_hpf': {
+          fc = 1 / (2 * Math.PI * Math.sqrt(r1 * r2 * c1 * c2));
+          slopeStr = '+40 dB/decade';
+          const fRatio = freq / fc;
+          qFactor = 0.707;
+          const denom = Math.sqrt(Math.pow(1 - fRatio * fRatio, 2) + Math.pow(fRatio / qFactor, 2));
+          gainAtFreq = (passGain * fRatio * fRatio) / Math.max(denom, 0.0001);
+          phaseDeg = 180 - Math.atan2(fRatio / qFactor, 1 - fRatio * fRatio) * (180 / Math.PI);
+          break;
+        }
+        case 'mfb_bpf': {
+          f0 = 1 / (2 * Math.PI * Math.sqrt(r1 * r2 * c1 * c2));
+          fc = f0;
+          qFactor = 0.5 * Math.sqrt(r2 / r1);
+          bw = f0 / Math.max(qFactor, 0.1);
+          slopeStr = '±20 dB/decade';
+          const fRatio = freq / f0;
+          const denom = Math.sqrt(Math.pow(1 - fRatio * fRatio, 2) + Math.pow(fRatio / qFactor, 2));
+          gainAtFreq = (passGain * (fRatio / qFactor)) / Math.max(denom, 0.0001);
+          phaseDeg = 90 - Math.atan2(fRatio / qFactor, 1 - fRatio * fRatio) * (180 / Math.PI);
+          break;
+        }
+        case 'twin_notch': {
+          f0 = 1 / (2 * Math.PI * r1 * c1);
+          fc = f0;
+          qFactor = 1 / (4 * (1 - Math.min(passGain - 1, 0.95)));
+          slopeStr = 'Notch Rejection';
+          const fRatio = freq / f0;
+          const num = Math.abs(1 - fRatio * fRatio);
+          const denom = Math.sqrt(Math.pow(1 - fRatio * fRatio, 2) + Math.pow(4 * (1 - (passGain - 1)) * fRatio, 2));
+          gainAtFreq = Math.max((num / Math.max(denom, 0.0001)) * passGain, 0.005);
+          phaseDeg = Math.atan2(4 * (1 - (passGain - 1)) * fRatio, 1 - fRatio * fRatio) * (180 / Math.PI);
+          break;
+        }
+      }
+
+      // Realistic 741 Op-Amp Open-Loop Droop
+      let realGainAtFreq = gainAtFreq;
+      if (useReal741) {
+        const opAmpAol = gbw / Math.max(freq, 10);
+        const beta = 1 / passGain;
+        const closedLoopGain = (opAmpAol) / (1 + opAmpAol * beta);
+        realGainAtFreq = Math.min(gainAtFreq, closedLoopGain);
+      }
+
+      let voutIdeal = realGainAtFreq * amp;
+      let voutActual = voutIdeal;
+
+      // Saturation Voltage Clipping (±13.5V -> 27 Vp-p)
+      const maxVpp = 2 * vSat;
+      if (voutIdeal > maxVpp) {
+        voutActual = maxVpp;
+        isClipped = true;
+      }
+
+      // Slew Rate Limit Check
+      const vPeakOut = voutActual / 2;
+      const fSlewLimit = slewRate / (2 * Math.PI * Math.max(vPeakOut, 0.01));
+      if (freq > fSlewLimit && useReal741) {
+        isSlewLimited = true;
+      }
+
+      gainAtFreqDb = 20 * Math.log10(Math.max(realGainAtFreq, 0.0001));
+
+      return {
+        fc,
+        f0,
+        passGain,
+        passGainDb,
+        gainAtFreq: realGainAtFreq,
+        gainAtFreqDb,
+        voutActual,
+        phaseDeg,
+        slopeStr,
+        qFactor,
+        bw,
+        fSlewLimit,
+        isClipped,
+        isSlewLimited
+      };
+    }
+
+    /* ===================================================================
+       Vector Drawing Engine (Prototype standard from opamp/index.html)
+       =================================================================== */
+
+    let electronPhase = 0;
+
+    function wire(ctx, x1, y1, x2, y2, col = '#475569', lw = 2) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function dotNode(ctx, x, y, label = '', side = 'top', col = '#38bdf8') {
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      if (label) {
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = col;
+        if (side === 'top') {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y - 8);
+        } else if (side === 'right') {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x + 8, y + 3);
+        } else if (side === 'bottom') {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y + 14);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillText(label, x - 8, y + 3);
+        }
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function drawResistorH(ctx, x1, x2, y, lbl, val) {
+      const mx = (x1 + x2) / 2;
+      const segW = 14;
+      wire(ctx, x1, y, mx - segW, y, '#475569');
+      wire(ctx, mx + segW, y, x2, y, '#475569');
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(mx - segW, y);
+      ctx.lineTo(mx - 10, y - 6); ctx.lineTo(mx - 5, y + 6);
+      ctx.lineTo(mx, y - 6);      ctx.lineTo(mx + 5, y + 6);
+      ctx.lineTo(mx + 10, y - 6); ctx.lineTo(mx + segW, y);
+      ctx.stroke();
+      ctx.font = 'bold 10px "Sarabun", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(lbl, mx, y - 10);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillText(val, mx, y + 18);
+      ctx.textAlign = 'left';
+    }
+
+    function drawResistorV(ctx, x, y1, y2, lbl, val, labelSide = 'left') {
+      const my = (y1 + y2) / 2;
+      const segH = 14;
+      wire(ctx, x, y1, x, my - segH, '#475569');
+      wire(ctx, x, my + segH, x, y2, '#475569');
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, my - segH);
+      ctx.lineTo(x - 6, my - 10); ctx.lineTo(x + 6, my - 5);
+      ctx.lineTo(x - 6, my);      ctx.lineTo(x + 6, my + 5);
+      ctx.lineTo(x - 6, my + 10); ctx.lineTo(x, my + segH);
+      ctx.stroke();
+      ctx.font = 'bold 10px "Sarabun", sans-serif';
+      if (labelSide === 'left') {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, x - 10, my - 2);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText(val, x - 10, my + 11);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, x + 10, my - 2);
+        ctx.fillStyle = '#f59e0b'; ctx.fillText(val, x + 10, my + 11);
+      }
+      ctx.textAlign = 'left';
+    }
+
+    function drawCapacitorH(ctx, x1, x2, y, lbl, val) {
+      const mx = (x1 + x2) / 2;
+      wire(ctx, x1, y, mx - 5, y, '#475569');
+      wire(ctx, mx + 5, y, x2, y, '#475569');
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(mx - 5, y - 12); ctx.lineTo(mx - 5, y + 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 5, y - 12); ctx.lineTo(mx + 5, y + 12); ctx.stroke();
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, mx, y - 16);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(val, mx, y + 22);
+      ctx.textAlign = 'left';
+    }
+
+    function drawCapacitorV(ctx, x, y1, y2, lbl, val, labelSide = 'right') {
+      const my = (y1 + y2) / 2;
+      wire(ctx, x, y1, x, my - 5, '#475569');
+      wire(ctx, x, my + 5, x, y2, '#475569');
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x - 12, my - 5); ctx.lineTo(x + 12, my - 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 12, my + 5); ctx.lineTo(x + 12, my + 5); ctx.stroke();
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      if (labelSide === 'right') {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, x + 16, my - 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(val, x + 16, my + 11);
+      } else {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, x - 16, my - 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(val, x - 16, my + 11);
+      }
+      ctx.textAlign = 'left';
+    }
+
+        function gndSymbol(ctx, x, y, inverted = false) {
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      if (inverted) {
+        wire(ctx, x, y + 8, x, y, "#94a3b8");
+        for (let i = 0; i < 3; i++) {
+          const hw = 10 - i * 3.5, yy = y - i * 4;
+          ctx.beginPath(); ctx.moveTo(x - hw, yy); ctx.lineTo(x + hw, yy); ctx.stroke();
+        }
+      } else {
+        wire(ctx, x, y - 8, x, y, "#94a3b8");
+        for (let i = 0; i < 3; i++) {
+          const hw = 10 - i * 3.5, yy = y + i * 4;
+          ctx.beginPath(); ctx.moveTo(x - hw, yy); ctx.lineTo(x + hw, yy); ctx.stroke();
+        }
+      }
+    }
+
+    function vddRail(ctx, x, y, v) {
+      ctx.fillStyle = "#f97316";
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(`+${v}V (Pin 7)`, x, y - 6);
+      ctx.beginPath();
+      ctx.moveTo(x - 12, y); ctx.lineTo(x + 12, y);
+      ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.textAlign = "left";
+    }
+
+    function veeRail(ctx, x, y, v) {
+      ctx.fillStyle = "#818cf8";
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(`${v}V (Pin 4)`, x, y + 16);
+      ctx.beginPath();
+      ctx.moveTo(x - 12, y); ctx.lineTo(x + 12, y);
+      ctx.strokeStyle = "#818cf8"; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.textAlign = "left";
+    }
+
+    function drawOpAmpSymbol(ctx, cx, cy) {
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, cy - 45);
+      ctx.lineTo(cx - 50, cy + 45);
+      ctx.lineTo(cx + 45, cy);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+      ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("μA741", cx - 2, cy + 4);
+
+      ctx.font = 'bold 16px "JetBrains Mono", monospace';
+      ctx.fillStyle = "#fb7185";
+      ctx.fillText("−", cx - 36, cy - 16);
+      ctx.fillStyle = "#34d399";
+      ctx.fillText("+", cx - 36, cy + 24);
+
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "right";
+      ctx.fillText("Pin 2", cx - 54, cy - 20);
+      ctx.fillText("Pin 3", cx - 54, cy + 30);
+
+      wire(ctx, cx, cy - 45, cx, cy - 58, "#f97316", 2);
+      vddRail(ctx, cx, cy - 58, 15);
+
+      wire(ctx, cx, cy + 45, cx, cy + 58, "#818cf8", 2);
+      veeRail(ctx, cx, cy + 58, -15);
+      ctx.textAlign = "left";
+    }
+
+    function renderSchematic() {
+      const canvas = document.getElementById("schematic-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const params = calculateFilterParameters();
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = "#050b14";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 20; x < w; x += 25) {
+        ctx.beginPath(); ctx.moveTo(x, 10); ctx.lineTo(x, h - 10); ctx.stroke();
+      }
+      for (let y = 15; y < h; y += 25) {
+        ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(w - 20, y); ctx.stroke();
+      }
+
+      if (state.showPinout) {
+        renderDIP8Pinout(ctx, w, h, params);
+        return;
+      }
+
+      const cx = 430, cy = 185;
+      const invY = cy - 25; // 160
+      const nonY = cy + 25; // 210
+      const outX = 575;
+      const outTapX = 515;
+      const inX = 80;
+      const topRailY = 65;
+
+      drawOpAmpSymbol(ctx, cx, cy);
+
+      wire(ctx, cx + 45, cy, outX, cy, "#38bdf8", 2.5);
+      dotNode(ctx, outX, cy, `V_out (${params.voutActual.toFixed(2)}V)`, "top", "#06b6d4");
+
+      if (state.topology === "lpf1") {
+        // Upper: Negative feedback R1/Rf at topRailY (no crossing with Pin 3!)
+        wire(ctx, cx - 50, invY, 360, invY);
+        wire(ctx, 360, invY, 360, topRailY);
+        dotNode(ctx, 360, topRailY, "V_−", "bottom");
+
+        wire(ctx, 360, topRailY, 335, topRailY);
+        drawResistorH(ctx, 335, 245, topRailY, "R_1", `${(state.rin/1000).toFixed(1)}kΩ`);
+        wire(ctx, 245, topRailY, 220, topRailY);
+        wire(ctx, 220, topRailY, 220, topRailY + 20);
+        gndSymbol(ctx, 220, topRailY + 20);
+
+        wire(ctx, 360, topRailY, 385, topRailY);
+        drawResistorH(ctx, 385, 485, topRailY, "R_f", `${(state.rf/1000).toFixed(1)}kΩ`);
+        wire(ctx, 485, topRailY, outTapX, topRailY);
+        wire(ctx, outTapX, topRailY, outTapX, cy);
+        dotNode(ctx, outTapX, cy);
+
+        // Lower: Input Low-Pass RC into Pin 3
+        dotNode(ctx, inX, nonY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, nonY, 110, nonY);
+        drawResistorH(ctx, 110, 210, nonY, "R", `${(state.r1/1000).toFixed(1)}kΩ`);
+        dotNode(ctx, 235, nonY, "V_+", "top");
+
+        wire(ctx, 235, nonY, cx - 50, nonY);
+
+        wire(ctx, 235, nonY, 235, 235);
+        drawCapacitorV(ctx, 235, 235, 275, "C", `${(state.c1*1e9).toFixed(1)}nF`, "right");
+        wire(ctx, 235, 275, 235, 290);
+        gndSymbol(ctx, 235, 290);
+
+      } else if (state.topology === "hpf1") {
+        // Upper: Negative feedback R1/Rf at topRailY
+        wire(ctx, cx - 50, invY, 360, invY);
+        wire(ctx, 360, invY, 360, topRailY);
+        dotNode(ctx, 360, topRailY, "V_−", "bottom");
+
+        wire(ctx, 360, topRailY, 335, topRailY);
+        drawResistorH(ctx, 335, 245, topRailY, "R_1", `${(state.rin/1000).toFixed(1)}kΩ`);
+        wire(ctx, 245, topRailY, 220, topRailY);
+        wire(ctx, 220, topRailY, 220, topRailY + 20);
+        gndSymbol(ctx, 220, topRailY + 20);
+
+        wire(ctx, 360, topRailY, 385, topRailY);
+        drawResistorH(ctx, 385, 485, topRailY, "R_f", `${(state.rf/1000).toFixed(1)}kΩ`);
+        wire(ctx, 485, topRailY, outTapX, topRailY);
+        wire(ctx, outTapX, topRailY, outTapX, cy);
+        dotNode(ctx, outTapX, cy);
+
+        // Lower: Input High-Pass CR into Pin 3
+        dotNode(ctx, inX, nonY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, nonY, 110, nonY);
+        drawCapacitorH(ctx, 110, 210, nonY, "C", `${(state.c1*1e9).toFixed(1)}nF`);
+        dotNode(ctx, 235, nonY, "V_+", "top");
+
+        wire(ctx, 235, nonY, cx - 50, nonY);
+
+        wire(ctx, 235, nonY, 235, 235);
+        drawResistorV(ctx, 235, 235, 275, "R", `${(state.r1/1000).toFixed(1)}kΩ`, "right");
+        wire(ctx, 235, 275, 235, 290);
+        gndSymbol(ctx, 235, 290);
+
+      } else if (state.topology === "sallen_lpf") {
+        // Inner feedback loop: R1/Rf at y = 100
+        wire(ctx, cx - 50, invY, 360, invY);
+        wire(ctx, 360, invY, 360, 100);
+        dotNode(ctx, 360, 100, "V_−", "bottom");
+
+        drawResistorH(ctx, 335, 255, 100, "R_1", `${(state.rin/1000).toFixed(1)}kΩ`);
+        wire(ctx, 255, 100, 235, 100);
+        wire(ctx, 235, 100, 235, 118);
+        gndSymbol(ctx, 235, 118);
+
+        drawResistorH(ctx, 385, 475, 100, "R_f", `${(state.rf/1000).toFixed(1)}kΩ`);
+        wire(ctx, 475, 100, 505, 100);
+        wire(ctx, 505, 100, 505, cy);
+        dotNode(ctx, 505, cy);
+
+        // Main input line: Vin -> R1 -> Node A -> R2 -> Node B -> Pin 3
+        dotNode(ctx, inX, nonY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, nonY, 105, nonY);
+        drawResistorH(ctx, 105, 175, nonY, "R_1", `${(state.r1/1000).toFixed(1)}kΩ`);
+        dotNode(ctx, 190, nonY, "V_A", "bottom");
+
+        drawResistorH(ctx, 205, 275, nonY, "R_2", `${(state.r2/1000).toFixed(1)}kΩ`);
+        dotNode(ctx, 290, nonY, "V_+", "top");
+        wire(ctx, 290, nonY, cx - 50, nonY);
+
+        // Shunt C2 to ground
+        wire(ctx, 290, nonY, 290, 235);
+        drawCapacitorV(ctx, 290, 235, 275, "C_2", `${(state.c2*1e9).toFixed(1)}nF`, "right");
+        wire(ctx, 290, 275, 290, 290);
+        gndSymbol(ctx, 290, 290);
+
+        // Outer feedback arch: C1 at y = 48
+        wire(ctx, 190, nonY, 190, 48);
+        drawCapacitorH(ctx, 205, 345, 48, "C_1", `${(state.c1*1e9).toFixed(1)}nF`);
+        wire(ctx, 345, 48, 540, 48);
+        wire(ctx, 540, 48, 540, cy);
+        dotNode(ctx, 540, cy);
+
+      } else if (state.topology === "sallen_hpf") {
+        // Inner feedback loop: R1/Rf at y = 100
+        wire(ctx, cx - 50, invY, 360, invY);
+        wire(ctx, 360, invY, 360, 100);
+        dotNode(ctx, 360, 100, "V_−", "bottom");
+
+        drawResistorH(ctx, 335, 255, 100, "R_1", `${(state.rin/1000).toFixed(1)}kΩ`);
+        wire(ctx, 255, 100, 235, 100);
+        wire(ctx, 235, 100, 235, 118);
+        gndSymbol(ctx, 235, 118);
+
+        drawResistorH(ctx, 385, 475, 100, "R_f", `${(state.rf/1000).toFixed(1)}kΩ`);
+        wire(ctx, 475, 100, 505, 100);
+        wire(ctx, 505, 100, 505, cy);
+        dotNode(ctx, 505, cy);
+
+        // Main input line: Vin -> C1 -> Node A -> C2 -> Node B -> Pin 3
+        dotNode(ctx, inX, nonY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, nonY, 105, nonY);
+        drawCapacitorH(ctx, 105, 175, nonY, "C_1", `${(state.c1*1e9).toFixed(1)}nF`);
+        dotNode(ctx, 190, nonY, "V_A", "bottom");
+
+        drawCapacitorH(ctx, 205, 275, nonY, "C_2", `${(state.c2*1e9).toFixed(1)}nF`);
+        dotNode(ctx, 290, nonY, "V_+", "top");
+        wire(ctx, 290, nonY, cx - 50, nonY);
+
+        // Shunt R2 to ground
+        wire(ctx, 290, nonY, 290, 235);
+        drawResistorV(ctx, 290, 235, 275, "R_2", `${(state.r2/1000).toFixed(1)}kΩ`, "right");
+        wire(ctx, 290, 275, 290, 290);
+        gndSymbol(ctx, 290, 290);
+
+        // Outer feedback arch: R1 at y = 48
+        wire(ctx, 190, nonY, 190, 48);
+        drawResistorH(ctx, 205, 345, 48, "R_1", `${(state.r1/1000).toFixed(1)}kΩ`);
+        wire(ctx, 345, 48, 540, 48);
+        wire(ctx, 540, 48, 540, cy);
+        dotNode(ctx, 540, cy);
+
+      } else if (state.topology === "mfb_bpf") {
+        // Non-inverting input (Pin 3) directly to ground
+        wire(ctx, cx - 50, nonY, cx - 60, nonY);
+        wire(ctx, cx - 60, nonY, cx - 60, 260);
+        gndSymbol(ctx, cx - 60, 260);
+
+        // Main input line into Pin 2 (invY = 160)
+        dotNode(ctx, inX, invY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, invY, 105, invY);
+        drawResistorH(ctx, 105, 175, invY, "R_1", `${(state.r1/1000).toFixed(1)}kΩ`);
+        dotNode(ctx, 190, invY, "Node S", "bottom");
+
+        drawCapacitorH(ctx, 205, 285, invY, "C_1", `${(state.c1*1e9).toFixed(1)}nF`);
+        wire(ctx, 285, invY, cx - 50, invY);
+        dotNode(ctx, 310, invY, "V_−", "top");
+
+        // Shunt R3 to ground from Node S
+        wire(ctx, 190, invY, 190, 220);
+        drawResistorV(ctx, 190, 220, 260, "R_3", "1.0kΩ", "left");
+        wire(ctx, 190, 260, 190, 275);
+        gndSymbol(ctx, 190, 275);
+
+        // Outer feedback loop: R2 at y = 48
+        wire(ctx, 190, invY, 190, 48);
+        drawResistorH(ctx, 205, 345, 48, "R_2", `${(state.r2/1000).toFixed(1)}kΩ`);
+        wire(ctx, 345, 48, 540, 48);
+        wire(ctx, 540, 48, 540, cy);
+        dotNode(ctx, 540, cy);
+
+        // Inner feedback loop: C2 at y = 100
+        wire(ctx, 310, invY, 310, 100);
+        drawCapacitorH(ctx, 325, 455, 100, "C_2", `${(state.c2*1e9).toFixed(1)}nF`);
+        wire(ctx, 455, 100, 505, 100);
+        wire(ctx, 505, 100, 505, cy);
+        dotNode(ctx, 505, cy);
+
+      } else if (state.topology === "twin_notch") {
+        // Op-Amp Unity Buffer Feedback (Pin 2 to Output)
+        wire(ctx, cx - 50, invY, 370, invY);
+        wire(ctx, 370, invY, 370, 65);
+        wire(ctx, 370, 65, outTapX, 65);
+        wire(ctx, outTapX, 65, outTapX, cy);
+        dotNode(ctx, outTapX, cy);
+        ctx.fillStyle = "#34d399";
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText("Unity Buffer Feedback (Av = 1)", 445, 54);
+
+        // Input Terminal
+        dotNode(ctx, inX, nonY, `V_in (${state.amp.toFixed(1)}V)`, "top", "#facc15");
+        wire(ctx, inX, nonY, 105, nonY);
+
+        // 1) Upper T-branch (Low-Pass T): R - R with 2C shunt pointing UP to ground
+        wire(ctx, 105, nonY, 105, 140);
+        drawResistorH(ctx, 105, 175, 140, "R", `${(state.r1/1000).toFixed(1)}kΩ`);
+        dotNode(ctx, 190, 140);
+        drawResistorH(ctx, 190, 260, 140, "R", `${(state.r1/1000).toFixed(1)}kΩ`);
+        wire(ctx, 260, 140, 280, 140);
+
+        // Shunt 2C goes UPWARDS to ground (No intersection with lower branch!)
+        wire(ctx, 190, 140, 190, 115);
+        drawCapacitorV(ctx, 190, 115, 75, "2C", `${(state.c1*2e9).toFixed(1)}nF`, "left");
+        wire(ctx, 190, 75, 190, 65);
+        gndSymbol(ctx, 190, 65, true);
+
+        // 2) Lower T-branch (High-Pass T): C - C with R/2 shunt pointing DOWN to ground
+        wire(ctx, 105, nonY, 105, 275);
+        drawCapacitorH(ctx, 105, 175, 275, "C", `${(state.c1*1e9).toFixed(1)}nF`);
+        dotNode(ctx, 190, 275);
+        drawCapacitorH(ctx, 190, 260, 275, "C", `${(state.c1*1e9).toFixed(1)}nF`);
+        wire(ctx, 260, 275, 280, 275);
+
+        // Shunt R/2 goes DOWNWARDS to ground
+        wire(ctx, 190, 275, 190, 290);
+        drawResistorV(ctx, 190, 290, 325, "R/2", `${(state.r1/2000).toFixed(1)}kΩ`, "left");
+        wire(ctx, 190, 325, 190, 332);
+        gndSymbol(ctx, 190, 332);
+
+        // 3) Recombination into Pin 3 (V+)
+        wire(ctx, 280, 140, 280, nonY);
+        wire(ctx, 280, 275, 280, nonY);
+        dotNode(ctx, 280, nonY, "V_+", "top");
+        wire(ctx, 280, nonY, cx - 50, nonY);
+      }
+
+      if (state.showFlow) {
+        electronPhase = (electronPhase + 1.2) % 30;
+        ctx.fillStyle = "#facc15";
+        for (let i = inX + electronPhase; i < cx - 50; i += 28) {
+          ctx.beginPath(); ctx.arc(i, nonY, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#06b6d4";
+        for (let i = cx + 45 + electronPhase; i < outX; i += 24) {
+          ctx.beginPath(); ctx.arc(i, cy, 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (params.isClipped) {
+        ctx.fillStyle = "rgba(244, 63, 94, 0.9)";
+        ctx.fillRect(w - 200, 14, 185, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("⚠ Vsat Saturated (Clipped)", w - 108, 30);
+      } else if (params.isSlewLimited) {
+        ctx.fillStyle = "rgba(245, 158, 11, 0.9)";
+        ctx.fillRect(w - 200, 14, 185, 24);
+        ctx.fillStyle = "#020617";
+        ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("⚠ Slew-Rate Limited (Distorted)", w - 108, 30);
+      }
+    }
+
+    function renderDIP8Pinout(ctx, w, h, params) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const chipW = 280;
+      const chipH = 140;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - chipW / 2, cy - chipH / 2, chipW, chipH, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Notch on LEFT edge according to Standard
+      ctx.fillStyle = '#050b14';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx - chipW / 2, cy, 14, -Math.PI / 2, Math.PI / 2, false);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pin 1 Dot Marker at Bottom-Left Corner
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(cx - chipW / 2 + 22, cy + chipH / 2 - 22, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 16px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LM741CN / μA741', cx, cy - 8);
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('OPERATIONAL AMPLIFIER DIP-8', cx, cy + 12);
+
+      const bottomPins = [
+        { no: 1, name: 'Offset Null 1', color: '#94a3b8' },
+        { no: 2, name: 'Inverting (-)', color: '#fb7185' },
+        { no: 3, name: 'Non-Invert (+)', color: '#34d399' },
+        { no: 4, name: '-Vee (-15V)', color: '#818cf8' }
+      ];
+
+      const topPins = [
+        { no: 8, name: 'NC', color: '#64748b' },
+        { no: 7, name: '+Vcc (+15V)', color: '#f97316' },
+        { no: 6, name: 'Output (Vout)', color: '#06b6d4' },
+        { no: 5, name: 'Offset Null 2', color: '#94a3b8' }
+      ];
+
+      const pinPitch = 60;
+      const startX = cx - (3 * pinPitch) / 2;
+
+      bottomPins.forEach((p, idx) => {
+        const px = startX + idx * pinPitch;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(px - 6, cy + chipH / 2, 12, 18);
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Pin ${p.no}`, px, cy + chipH / 2 + 32);
+        ctx.font = '9px "Sarabun", sans-serif';
+        ctx.fillText(p.name, px, cy + chipH / 2 + 45);
+      });
+
+      topPins.forEach((p, idx) => {
+        const px = startX + idx * pinPitch;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(px - 6, cy - chipH / 2 - 18, 12, 18);
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Pin ${p.no}`, px, cy - chipH / 2 - 24);
+        ctx.font = '9px "Sarabun", sans-serif';
+        ctx.fillText(p.name, px, cy - chipH / 2 - 36);
+      });
+    }
+
+    /* ===================================================================
+       Bode Plot Engine
+       =================================================================== */
+
+    function renderBodePlot() {
+      const canvas = document.getElementById('bode-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const params = calculateFilterParameters();
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      const padLeft = 55;
+      const padRight = 45;
+      const padTop = 25;
+      const padBottom = 35;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
+      const minLog = 0;  // 10^0 = 1 Hz
+      const maxLog = 6;  // 10^6 = 1 MHz
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+
+      const decadeLabels = ['1Hz', '10Hz', '100Hz', '1kHz', '10kHz', '100kHz', '1MHz'];
+      for (let dec = minLog; dec <= maxLog; dec++) {
+        const x = padLeft + ((dec - minLog) / (maxLog - minLog)) * plotW;
+        ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, padTop + plotH); ctx.stroke();
+        ctx.fillText(decadeLabels[dec], x, padTop + plotH + 16);
+      }
+
+      const minDb = -60;
+      const maxDb = +20;
+      ctx.textAlign = 'right';
+      for (let db = minDb; db <= maxDb; db += 20) {
+        const y = padTop + plotH - ((db - minDb) / (maxDb - minDb)) * plotH;
+        ctx.strokeStyle = (db === 0) ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.06)';
+        ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(padLeft + plotW, y); ctx.stroke();
+        ctx.fillText(`${db > 0 ? '+' : ''}${db}dB`, padLeft - 8, y + 4);
+      }
+
+      function freqToX(f) {
+        const logF = Math.log10(Math.max(f, 1));
+        return padLeft + ((logF - minLog) / (maxLog - minLog)) * plotW;
+      }
+
+      function dbToY(db) {
+        const clamped = Math.max(minDb, Math.min(maxDb, db));
+        return padTop + plotH - ((clamped - minDb) / (maxDb - minDb)) * plotH;
+      }
+
+      // Plot Magnitude Curve
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let first = true;
+      for (let px = 0; px <= plotW; px += 2) {
+        const logF = minLog + (px / plotW) * (maxLog - minLog);
+        const f = Math.pow(10, logF);
+        let gain = 1;
+        if (state.topology === 'lpf1') {
+          gain = params.passGain / Math.sqrt(1 + Math.pow(f / params.fc, 2));
+        } else if (state.topology === 'hpf1') {
+          const r = f / params.fc;
+          gain = (params.passGain * r) / Math.sqrt(1 + r * r);
+        } else if (state.topology === 'sallen_lpf') {
+          const r = f / params.fc;
+          gain = params.passGain / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / params.qFactor, 2));
+        } else if (state.topology === 'sallen_hpf') {
+          const r = f / params.fc;
+          gain = (params.passGain * r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / params.qFactor, 2));
+        } else if (state.topology === 'mfb_bpf') {
+          const r = f / params.f0;
+          gain = (params.passGain * (r / params.qFactor)) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(r / params.qFactor, 2));
+        } else if (state.topology === 'twin_notch') {
+          const r = f / params.f0;
+          gain = Math.max((Math.abs(1 - r * r) / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(4 * (1 - (params.passGain - 1)) * r, 2))) * params.passGain, 0.005);
+        }
+        const gDb = 20 * Math.log10(Math.max(gain, 0.0001));
+        const py = dbToY(gDb);
+        if (first) { ctx.moveTo(padLeft + px, py); first = false; }
+        else { ctx.lineTo(padLeft + px, py); }
+      }
+      ctx.stroke();
+
+      // Plot Real 741 Limit Curve
+      if (state.useReal741) {
+        ctx.strokeStyle = '#f43f5e';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        first = true;
+        for (let px = 0; px <= plotW; px += 3) {
+          const logF = minLog + (px / plotW) * (maxLog - minLog);
+          const f = Math.pow(10, logF);
+          const aol = state.gbw / Math.max(f, 10);
+          const beta = 1 / params.passGain;
+          const aClosed = (aol) / (1 + aol * beta);
+          const gDb = 20 * Math.log10(Math.max(aClosed, 0.0001));
+          const py = dbToY(gDb);
+          if (first) { ctx.moveTo(padLeft + px, py); first = false; }
+          else { ctx.lineTo(padLeft + px, py); }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Mark Cutoff
+      const fcX = freqToX(params.fc);
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(fcX, padTop); ctx.lineTo(fcX, padTop + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.arc(fcX, dbToY(params.passGainDb - 3), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`fc = ${(params.fc < 1000 ? params.fc.toFixed(1) + 'Hz' : (params.fc/1000).toFixed(2) + 'kHz')}`, fcX + 8, padTop + 20);
+
+      // Current Freq Cursor
+      const curX = freqToX(state.freq);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(curX, padTop); ctx.lineTo(curX, padTop + plotH);
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(curX, dbToY(params.gainAtFreqDb), 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* ===================================================================
+       Oscilloscope Engine
+       =================================================================== */
+
+    let scopePhase = 0;
+
+    function renderScope() {
+      const canvas = document.getElementById('scope-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const params = calculateFilterParameters();
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.stroke();
+
+      scopePhase += 0.08;
+      const midY = h / 2;
+      const vScale = 14;
+
+      // CH1: Input
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const inVpeak = state.amp / 2;
+      for (let x = 0; x < w; x++) {
+        const t = (x / 50) + scopePhase;
+        const y = midY - Math.sin(t) * inVpeak * vScale;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // CH2: Filtered Output
+      ctx.strokeStyle = '#06b6d4';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const outVpeak = params.voutActual / 2;
+      const phaseRad = params.phaseDeg * (Math.PI / 180);
+
+      for (let x = 0; x < w; x++) {
+        const t = (x / 50) + scopePhase + phaseRad;
+        let sVal = Math.sin(t);
+
+        if (params.isSlewLimited) {
+          const tri = (2 / Math.PI) * Math.asin(Math.sin(t));
+          sVal = 0.3 * sVal + 0.7 * tri;
+        }
+
+        let instV = sVal * outVpeak;
+        if (instV > state.vSat) instV = state.vSat;
+        if (instV < -state.vSat) instV = -state.vSat;
+
+        const y = midY - instV * vScale;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      document.getElementById('scope-v1-readout').textContent = `${state.amp.toFixed(2)} Vp-p`;
+      document.getElementById('scope-v2-readout').textContent = `${params.voutActual.toFixed(2)} Vp-p`;
+      document.getElementById('scope-phase-readout').textContent = `${params.phaseDeg.toFixed(1)}°`;
+
+      const slewBadge = document.getElementById('slew-status-badge');
+      if (params.isSlewLimited) {
+        slewBadge.textContent = 'Slew Limited (Triangular)';
+        slewBadge.className = 'badge badge-rose';
+      } else if (params.isClipped) {
+        slewBadge.textContent = 'Output Saturated (Clipped)';
+        slewBadge.className = 'badge badge-amber';
+      } else {
+        slewBadge.textContent = 'Slew: OK (Linear)';
+        slewBadge.className = 'badge badge-green';
+      }
+    }
+
+    /* ===================================================================
+       Live Math Solver
+       =================================================================== */
+
+    function renderSolver() {
+      const container = document.getElementById('solver-content');
+      if (!container) return;
+      const params = calculateFilterParameters();
+      const r1k = (state.r1 / 1000).toFixed(1);
+      const r2k = (state.r2 / 1000).toFixed(1);
+      const rfk = (state.rf / 1000).toFixed(1);
+      const rink = (state.rin / 1000).toFixed(1);
+      const c1n = (state.c1 * 1e9).toFixed(1);
+      const c2n = (state.c2 * 1e9).toFixed(1);
+
+      let html = '';
+
+      if (state.topology === 'lpf1') {
+        html = `
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 1: คำนวณความถี่คัตออฟ (Cutoff Frequency: fc)</span>
+              <span class="badge badge-cyan">-3 dB Point</span>
+            </div>
+            <div class="math-formula">
+              fc = <span class="math-fraction"><span class="math-numerator">1</span><span class="math-denominator">2π · R · C</span></span>
+              = <span class="math-fraction"><span class="math-numerator">1</span><span class="math-denominator">2π × (${r1k} kΩ) × (${c1n} nF)</span></span>
+              = <span class="math-highlight">${params.fc < 1000 ? params.fc.toFixed(1) + ' Hz' : (params.fc/1000).toFixed(3) + ' kHz'}</span>
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 2: คำนวณอัตราขยายแถบผ่าน (Passband Gain: Av)</span>
+              <span class="badge badge-green">Non-Inverting</span>
+            </div>
+            <div class="math-formula">
+              Av = 1 + <span class="math-fraction"><span class="math-numerator">Rf</span><span class="math-denominator">R1</span></span>
+              = 1 + <span class="math-fraction"><span class="math-numerator">${rfk} kΩ</span><span class="math-denominator">${rink} kΩ</span></span>
+              = <span class="math-highlight">${params.passGain.toFixed(2)} เท่า</span>
+              (${params.passGainDb > 0 ? '+' : ''}${params.passGainDb.toFixed(2)} dB)
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 3: คำนวณอัตราขยายและแรงดันเอาต์พุต ณ f = ${(state.freq<1000?state.freq.toFixed(0)+'Hz':(state.freq/1000).toFixed(2)+'kHz')}</span>
+            </div>
+            <div class="math-formula">
+              Av(f) = <span class="math-fraction"><span class="math-numerator">Av</span><span class="math-denominator">√[1 + (f / fc)²]</span></span>
+              = <span class="math-highlight">${params.gainAtFreq.toFixed(3)} เท่า</span> (${params.gainAtFreqDb.toFixed(2)} dB)<br>
+              Vout = Av(f) × Vin = ${params.gainAtFreq.toFixed(3)} × ${state.amp.toFixed(2)}V = <span class="math-highlight">${params.voutActual.toFixed(2)} Vp-p</span>
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 4: คำนวณมุมเลื่อนเฟส (Phase Shift: θ)</span>
+            </div>
+            <div class="math-formula">
+              θ = -arctan(f / fc) = -arctan(${(state.freq / params.fc).toFixed(2)}) = <span class="math-highlight">${params.phaseDeg.toFixed(1)}°</span>
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 5: ตรวจสอบขีดจำกัดทางกายภาพของ Op-Amp 741 (Slew Rate & GBW)</span>
+            </div>
+            <div class="math-formula">
+              fmax(SR) = <span class="math-fraction"><span class="math-numerator">SR</span><span class="math-denominator">2π · Vp</span></span>
+              = <span class="math-fraction"><span class="math-numerator">0.5 × 10⁶ V/s</span><span class="math-denominator">2π × ${(params.voutActual/2).toFixed(2)}V</span></span>
+              = <span class="math-highlight">${(params.fSlewLimit/1000).toFixed(1)} kHz</span>
+              (${state.freq > params.fSlewLimit ? '⚠ ความถี่สูงเกิน คลื่นบิดเป็นสามเหลี่ยม' : '✓ ผ่านเกณฑ์ปกติ'})
+            </div>
+          </div>
+        `;
+      } else if (state.topology === 'hpf1') {
+        html = `
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 1: คำนวณความถี่คัตออฟด้านต่ำ (High-Pass Cutoff: fc)</span>
+            </div>
+            <div class="math-formula">
+              fc = <span class="math-fraction"><span class="math-numerator">1</span><span class="math-denominator">2π · R · C</span></span>
+              = <span class="math-highlight">${params.fc < 1000 ? params.fc.toFixed(1) + ' Hz' : (params.fc/1000).toFixed(3) + ' kHz'}</span>
+              (Roll-off Slope = <span class="math-highlight">+20 dB/decade</span>)
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 2: อัตราขยายในแถบผ่าน (Passband Gain: Av)</span>
+            </div>
+            <div class="math-formula">
+              Av = 1 + (Rf / R1) = 1 + (${rfk}k / ${rink}k) = <span class="math-highlight">${params.passGain.toFixed(2)} เท่า</span> (+${params.passGainDb.toFixed(2)} dB)
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 3: คำนวณเกนและมุมเฟส ณ f = ${(state.freq<1000?state.freq.toFixed(0)+'Hz':(state.freq/1000).toFixed(2)+'kHz')}</span>
+            </div>
+            <div class="math-formula">
+              Av(f) = Av · <span class="math-fraction"><span class="math-numerator">(f / fc)</span><span class="math-denominator">√[1 + (f / fc)²]</span></span> = <span class="math-highlight">${params.gainAtFreq.toFixed(3)} เท่า</span><br>
+              θ = 90° - arctan(f / fc) = <span class="math-highlight">${params.phaseDeg.toFixed(1)}°</span> (เฟสนำหน้า)
+            </div>
+          </div>
+        `;
+      } else {
+        html = `
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 1: คำนวณความถี่ศูนย์กลาง / คัตออฟ (fc หรือ f0)</span>
+            </div>
+            <div class="math-formula">
+              f0 = <span class="math-fraction"><span class="math-numerator">1</span><span class="math-denominator">2π · √(R1 · R2 · C1 · C2)</span></span>
+              = <span class="math-highlight">${params.fc < 1000 ? params.fc.toFixed(1) + ' Hz' : (params.fc/1000).toFixed(3) + ' kHz'}</span>
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 2: ค่าคุณภาพ (Quality Factor: Q) & ความชันลดทอน</span>
+            </div>
+            <div class="math-formula">
+              Q = <span class="math-highlight">${params.qFactor.toFixed(3)}</span> | ความชัน = <span class="math-highlight">${params.slopeStr}</span>
+            </div>
+          </div>
+
+          <div class="solver-step">
+            <div class="solver-step-title">
+              <span>ขั้นตอนที่ 3: แรงดันเอาต์พุตและสถานะ Slew Rate 741</span>
+            </div>
+            <div class="math-formula">
+              Vout(p-p) = <span class="math-highlight">${params.voutActual.toFixed(2)} V</span> |
+              Slew Limit = <span class="math-highlight">${(params.fSlewLimit/1000).toFixed(1)} kHz</span>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      document.getElementById('card-fc').innerHTML = `${params.fc < 1000 ? params.fc.toFixed(1) : (params.fc/1000).toFixed(2)} <span class="param-unit">${params.fc < 1000 ? 'Hz' : 'kHz'}</span>`;
+      document.getElementById('card-av').innerHTML = `${params.passGain.toFixed(2)} <span class="param-unit">เท่า</span>`;
+      document.getElementById('card-av-db').innerHTML = `${params.passGainDb > 0 ? '+' : ''}${params.passGainDb.toFixed(2)} <span class="param-unit">dB</span>`;
+      document.getElementById('card-gain-f').innerHTML = `${params.gainAtFreq.toFixed(3)} <span class="param-unit">เท่า</span>`;
+      document.getElementById('card-vout').innerHTML = `${params.voutActual.toFixed(2)} <span class="param-unit">V</span>`;
+      document.getElementById('card-phase').innerHTML = `${params.phaseDeg.toFixed(1)} <span class="param-unit">°</span>`;
+      document.getElementById('card-q').innerHTML = `${params.slopeStr}`;
+      document.getElementById('card-slew-limit').innerHTML = `${(params.fSlewLimit/1000).toFixed(1)} <span class="param-unit">kHz</span>`;
+
+      const opState = document.getElementById('opamp-state-badge');
+      if (params.isClipped) {
+        opState.textContent = 'Vsat Clipped';
+        opState.className = 'badge badge-rose';
+      } else if (params.isSlewLimited) {
+        opState.textContent = 'Slew Limited';
+        opState.className = 'badge badge-amber';
+      } else {
+        opState.textContent = 'Linear Active';
+        opState.className = 'badge badge-green';
+      }
+    }
+
+    /* ===================================================================
+       Audio Workbench
+       =================================================================== */
+
+    function playTone(freq, duration = 0.5) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!state.audioCtx) state.audioCtx = new AudioContext();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+        const osc = state.audioCtx.createOscillator();
+        const gainNode = state.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+
+        const params = calculateFilterParameters();
+        const vol = Math.min(Math.max(params.gainAtFreq * 0.15, 0.005), 0.3);
+        gainNode.gain.setValueAtTime(vol, state.audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, state.audioCtx.currentTime + duration);
+
+        osc.connect(gainNode);
+        gainNode.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn('Audio not allowed:', e);
+      }
+    }
+
+    function runFrequencySweep() {
+      if (state.isSweeping) return;
+      state.isSweeping = true;
+      const btn = document.getElementById('btn-audio-sweep');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังกวาดเสียง...';
+
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!state.audioCtx) state.audioCtx = new AudioContext();
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+        const osc = state.audioCtx.createOscillator();
+        const bqFilter = state.audioCtx.createBiquadFilter();
+        const gainNode = state.audioCtx.createGain();
+
+        const params = calculateFilterParameters();
+        if (state.topology === 'lpf1' || state.topology === 'sallen_lpf') {
+          bqFilter.type = 'lowpass';
+          bqFilter.frequency.setValueAtTime(params.fc, state.audioCtx.currentTime);
+        } else if (state.topology === 'hpf1' || state.topology === 'sallen_hpf') {
+          bqFilter.type = 'highpass';
+          bqFilter.frequency.setValueAtTime(params.fc, state.audioCtx.currentTime);
+        } else if (state.topology === 'mfb_bpf') {
+          bqFilter.type = 'bandpass';
+          bqFilter.frequency.setValueAtTime(params.f0, state.audioCtx.currentTime);
+          bqFilter.Q.setValueAtTime(params.qFactor, state.audioCtx.currentTime);
+        } else {
+          bqFilter.type = 'notch';
+          bqFilter.frequency.setValueAtTime(params.f0, state.audioCtx.currentTime);
+        }
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(50, state.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(5000, state.audioCtx.currentTime + 3.0);
+
+        gainNode.gain.setValueAtTime(0.15, state.audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + 3.0);
+
+        osc.connect(bqFilter);
+        bqFilter.connect(gainNode);
+        gainNode.connect(state.audioCtx.destination);
+
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + 3.0);
+
+        setTimeout(() => {
+          state.isSweeping = false;
+          btn.innerHTML = '<i class="fa-solid fa-water"></i> <span>กวาดความถี่ (20Hz-10kHz)</span>';
+        }, 3100);
+      } catch (e) {
+        state.isSweeping = false;
+        btn.innerHTML = '<i class="fa-solid fa-water"></i> <span>กวาดความถี่ (20Hz-10kHz)</span>';
+      }
+    }
+
+    /* ===================================================================
+       Component Synthesizer
+       =================================================================== */
+
+    function synthesizeComponents() {
+      const targetFc = parseFloat(document.getElementById('synth-target-fc').value) * parseFloat(document.getElementById('synth-fc-unit').value);
+      const targetGain = parseFloat(document.getElementById('synth-target-gain').value);
+
+      if (isNaN(targetFc) || targetFc <= 0 || isNaN(targetGain) || targetGain < 1) {
+        alert('กรุณากรอกค่าความถี่และอัตราขยายให้ถูกต้อง');
+        return;
+      }
+
+      const chosenC = 10e-9;
+      const idealR = 1 / (2 * Math.PI * targetFc * chosenC);
+      const nearestR = findNearestE12(idealR);
+
+      const chosenR1 = 10000;
+      const idealRf = (targetGain - 1) * chosenR1;
+      const nearestRf = (targetGain === 1) ? 0 : findNearestE12(idealRf);
+
+      const actualFc = 1 / (2 * Math.PI * nearestR * chosenC);
+      const actualGain = 1 + (nearestRf / chosenR1);
+      const fcError = Math.abs((actualFc - targetFc) / targetFc) * 100;
+
+      const output = document.getElementById('synth-output');
+      output.innerHTML = `
+        <div style="color:#38bdf8; font-weight:700; margin-bottom:0.4rem;">
+          <i class="fa-solid fa-circle-check" style="color:#10b981;"></i> ผลการคำนวณค่าอุปกรณ์มาตรฐาน E12/E24:
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-family:var(--font-mono); font-size:0.82rem;">
+          <div>ตัวเก็บประจุ (C): <strong style="color:#10b981;">${(chosenC*1e9).toFixed(0)} nF</strong></div>
+          <div>ตัวต้านทาน (R): <strong style="color:#facc15;">${formatResistance(nearestR)}</strong></div>
+          <div>ตัวต้านทาน R1: <strong>10.0 kΩ</strong></div>
+          <div>ตัวต้านทาน Rf: <strong style="color:#facc15;">${formatResistance(nearestRf)}</strong></div>
+        </div>
+        <div style="margin-top:0.5rem; font-size:0.75rem; color:#94a3b8; border-top:1px solid rgba(255,255,255,0.08); padding-top:0.4rem;">
+          ความถี่จริงที่ได้: <strong>${actualFc < 1000 ? actualFc.toFixed(1) + ' Hz' : (actualFc/1000).toFixed(2) + ' kHz'}</strong> (คลาดเคลื่อน: ${fcError.toFixed(1)}%) | เกนจริง: <strong>${actualGain.toFixed(2)} เท่า</strong>
+        </div>
+        <button class="btn-action primary" id="btn-apply-synth" style="margin-top:0.6rem; width:100%; font-size:0.75rem; justify-content:center;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> นำค่าอุปกรณ์นี้ไปจำลองทันที
+        </button>
+      `;
+
+      document.getElementById('btn-apply-synth').onclick = () => {
+        state.c1 = chosenC;
+        state.r1 = nearestR;
+        state.rin = chosenR1;
+        state.rf = nearestRf;
+        syncSlidersFromState();
+        updateAll();
+        playTone(actualFc, 0.2);
+      };
+    }
+
+    function findNearestE12(val) {
+      if (val <= 0) return 0;
+      const exp = Math.floor(Math.log10(val));
+      const mantissa = val / Math.pow(10, exp);
+      let closest = E12_SERIES[0];
+      let minDiff = Math.abs(mantissa - closest);
+      for (const e of E12_SERIES) {
+        const diff = Math.abs(mantissa - e);
+        if (diff < minDiff) {
+          minDiff = diff;
+          closest = e;
+        }
+      }
+      return closest * Math.pow(10, exp);
+    }
+
+    function formatResistance(val) {
+      if (val === 0) return '0 Ω (Short)';
+      if (val >= 1e6) return (val / 1e6).toFixed(1) + ' MΩ';
+      if (val >= 1e3) return (val / 1e3).toFixed(1) + ' kΩ';
+      return val.toFixed(1) + ' Ω';
+    }
+
+    /* ===================================================================
+       Quiz & Student Info / GAS System
+       =================================================================== */
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_DATA.map((q, idx) => `
+        <div style="background:rgba(10,19,34,0.6); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:1.15rem; margin-bottom:0.85rem;">
+          <div style="font-weight:700; font-size:0.92rem; margin-bottom:0.65rem; color:#f8fafc;">${q.q}</div>
+          <div>
+            ${q.options.map((opt, oIdx) => `
+              <button class="quiz-opt" data-q="${idx}" data-opt="${oIdx}" onclick="handleQuizAnswer(${idx}, ${oIdx})">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="quiz-explain" id="explain-${idx}">
+            <strong><i class="fa-solid fa-lightbulb"></i> คำอธิบาย:</strong> ${q.explain}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.handleQuizAnswer = function(qIdx, optIdx) {
+      if (!state.quiz.answered) state.quiz.answered = {};
+      state.quiz.answered[qIdx] = optIdx;
+
+      const buttons = document.querySelectorAll(`button[data-q="${qIdx}"]`);
+      buttons.forEach((btn, idx) => {
+        btn.classList.remove('selected', 'correct', 'wrong');
+        if (idx === optIdx) {
+          btn.classList.add('selected');
+        }
+      });
+
+      const explain = document.getElementById(`explain-${qIdx}`);
+      if (explain) explain.style.display = 'none';
+    };
+
+    window.checkActiveQuizScore = function() {
+      let score = 0;
+      const wrongQuestions = [];
+      if (!state.quiz.answered) state.quiz.answered = {};
+
+      QUIZ_DATA.forEach((q, qIdx) => {
+        const userChoice = state.quiz.answered[qIdx];
+        const isCorrect = (userChoice === q.ans);
+        const buttons = document.querySelectorAll(`button[data-q="${qIdx}"]`);
+        const explain = document.getElementById(`explain-${qIdx}`);
+
+        buttons.forEach((btn, idx) => {
+          btn.classList.remove('correct', 'wrong');
+          if (idx === userChoice) {
+            if (isCorrect) btn.classList.add('correct');
+            else btn.classList.add('wrong');
+          }
+        });
+
+        if (isCorrect) {
+          score++;
+          if (explain) {
+            explain.style.display = 'block';
+            explain.style.borderLeftColor = '#22c55e';
+            explain.style.color = '#86efac';
+            explain.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+          }
+        } else {
+          wrongQuestions.push(qIdx + 1);
+          if (explain) {
+            explain.style.display = 'block';
+            explain.style.borderLeftColor = '#ef4444';
+            explain.style.color = '#fca5a5';
+            explain.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองคิดและทบทวนเนื้อหาใหม่อีกครั้ง)';
+          }
+        }
+      });
+
+      state.quiz.score = score;
+      document.getElementById('quiz-score').textContent = score;
+
+      const total = QUIZ_DATA.length;
+      const percent = Math.round((score / total) * 100);
+      let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+      if (wrongQuestions.length === 0) {
+        msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
+      } else {
+        msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการคิดด้วยตนเอง)`;
+      }
+      alert(msg);
+    };
+
+    function resetQuiz() {
+      state.quiz.score = 0;
+      state.quiz.answered = {};
+      document.getElementById('quiz-score').textContent = '0';
+      renderQuiz();
+    }
+
+    function exportQuizCSV() {
+      const studentId = document.getElementById('input-student-id').value.trim() || '-';
+      const studentName = document.getElementById('input-student-name').value.trim() || 'นักศึกษา';
+      const studentClass = document.getElementById('input-student-class').value.trim() || 'ทั่วไป';
+
+      let csv = '\uFEFFวัน-เวลา,รหัสนักเรียน,ชื่อ-สกุล,ระดับชั้น/ห้อง,กิจกรรม,คะแนน,การประเมิน\n';
+      if (state.history && state.history.length > 0) {
+        state.history.forEach(r => {
+          csv += `"${r.timestamp}","${r.studentId || studentId}","${r.student}","${r.class || studentClass}","${r.activity}","${r.result}","${r.note || ''}"\n`;
+        });
+      } else {
+        const timestamp = new Date().toLocaleString('th-TH');
+        const passText = state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวนเพิ่มเติม';
+        csv += `"${timestamp}","${studentId}","${studentName}","${studentClass}","Active Filter Quiz","${state.quiz.score}/10","${passText}"\n`;
+      }
+
+      const blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Active_Filter_Quiz_Results_${Date.now()}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function submitQuizToSheets() {
+      const studentId = document.getElementById('input-student-id').value.trim();
+      const studentName = document.getElementById('input-student-name').value.trim();
+      const studentClass = document.getElementById('input-student-class').value.trim();
+      const gasUrl = document.getElementById('gas-url').value.trim();
+
+      if (!studentName) {
+        alert('กรุณากรอกชื่อ-นามสกุลก่อนบันทึกผลสอบครับ');
+        document.getElementById('input-student-name').focus();
+        return;
+      }
+
+      if (!gasUrl) {
+        alert('กรุณากรอก Google Apps Script Web App URL ก่อนบันทึกผลสอบครับ\n\n(หรือคัดลอก Web App URL ที่อาจารย์ได้ Deploy ไว้มาวางในช่อง)');
+        document.getElementById('gas-url').focus();
+        return;
+      }
+
+      // Save student credentials to localStorage
+      try {
+        localStorage.setItem('elec_student_id', studentId);
+        localStorage.setItem('elec_student_name', studentName);
+        localStorage.setItem('elec_student_class', studentClass);
+      } catch (e) {}
+
+      const payload = {
+        student: `${studentId ? '[' + studentId + '] ' : ''}${studentName}`,
+        class: studentClass,
+        activity: 'Active Filter Lab Quiz (10 ข้อ)',
+        result: `${state.quiz.score} / 10 คะแนน`,
+        note: `ชนิดวงจร: ${state.topology.toUpperCase()} (${state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'})`
+      };
+
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const now = new Date();
+        const timeStr = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        
+        state.history.unshift({
+          timestamp: timeStr,
+          studentId: studentId,
+          student: studentName,
+          class: studentClass,
+          activity: 'Active Filter Quiz',
+          result: `${state.quiz.score} / 10`,
+          note: state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'
+        });
+        updateHistoryTable();
+
+        alert(`บันทึกผลสอบของ ${studentName} ลง Google Sheets สำเร็จเรียบร้อยแล้ว! 🎉\nคะแนน: ${state.quiz.score} / 10`);
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + err.message);
+      }
+    }
+
+    function updateHistoryTable() {
+      const tbody = document.getElementById('history-table-body');
+      if (!tbody) return;
+      if (!state.history || state.history.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.5rem;">ยังไม่มีประวัติการส่งคะแนน</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.history.map(h => `
+        <tr>
+          <td style="font-family:var(--font-mono);font-size:0.75rem;">${h.timestamp}</td>
+          <td><strong>${h.student}</strong></td>
+          <td>${h.activity}</td>
+          <td style="font-family:var(--font-mono);font-weight:700;color:var(--accent-emerald);">${h.result}</td>
+        </tr>
+      `).join('');
+    }
+
+    function copyCodeGsContent(folderName) {
+      fetch('./Code.gs')
+        .then(res => {
+          if (!res.ok) throw new Error("Network error");
+          return res.text();
+        })
+        .then(code => {
+          navigator.clipboard.writeText(code).then(() => {
+            alert("คัดลอก Code.gs สำเร็จ! 🎉\n\nคัดลอกโค้ด Google Apps Script ประจำบทนี้ลง Clipboard เรียบร้อยแล้ว\nสามารถเปิด Google Apps Script แล้วกด Ctrl+V วางเพื่อ Deploy ได้ทันที!");
+          }).catch(() => {
+            prompt("คัดลอกโค้ดด้านล่างนี้ไปวางใน Code.gs:", code);
+          });
+        })
+        .catch(() => {
+          window.open("https://github.com/allarm2553/ELEC_WEB_APP/blob/main/" + folderName + "/Code.gs", "_blank");
+        });
+    }
+
+    function copyStudentShareLink(prefix) {
+      const input = document.getElementById('gas-url');
+      const val = (input && input.value.trim()) || localStorage.getItem(prefix + '_gas_url') || localStorage.getItem('gas_url') || '';
+      if (!val || !val.startsWith('https://script.google.com')) {
+        alert('กรุณากรอกหรือวาง Google Apps Script Web App URL ก่อนคัดลอกลิงก์ครับ');
+        return;
+      }
+      const shareUrl = window.location.origin + window.location.pathname + '?gas=' + encodeURIComponent(val);
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        alert('คัดลอกลิงก์สำหรับส่งให้นักเรียนเรียบร้อยแล้ว! 🎉\n\n' + shareUrl + '\n\nเมื่อนักเรียนคลิกลิงก์นี้ ระบบจะเชื่อมต่อ Google Sheets ของอาจารย์โดยอัตโนมัติ');
+      }).catch(() => {
+        prompt('คัดลอกลิงก์นี้ส่งให้นักเรียน:', shareUrl);
+      });
+    }
+
+    function initGasUrlIntegration(prefix) {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const queryGas = urlParams.get('gas') || urlParams.get('endpoint') || urlParams.get('gasUrl') || urlParams.get('gas_url');
+        if (queryGas && queryGas.trim().startsWith('https://script.google.com')) {
+          const cleanGas = queryGas.trim();
+          localStorage.setItem(prefix + '_gas_url', cleanGas);
+          localStorage.setItem('gas_url', cleanGas);
+        }
+        const savedUrl = localStorage.getItem(prefix + '_gas_url') || localStorage.getItem('gas_url');
+        const gasInput = document.getElementById('gas-url');
+        if (savedUrl && gasInput) gasInput.value = savedUrl;
+        if (gasInput) {
+          gasInput.addEventListener('input', () => {
+            try { localStorage.setItem(prefix + '_gas_url', gasInput.value.trim()); } catch(e){}
+          });
+        }
+        const savedId = localStorage.getItem('elec_student_id');
+        const savedName = localStorage.getItem('elec_student_name');
+        const savedClass = localStorage.getItem('elec_student_class');
+        const idInput = document.getElementById('input-student-id');
+        const nameInput = document.getElementById('input-student-name');
+        const classInput = document.getElementById('input-student-class');
+        if (savedId && idInput) idInput.value = savedId;
+        if (savedName && nameInput) nameInput.value = savedName;
+        if (savedClass && classInput) classInput.value = savedClass;
+        if (idInput) idInput.addEventListener('input', () => { try { localStorage.setItem('elec_student_id', idInput.value.trim()); } catch(e){} });
+        if (nameInput) nameInput.addEventListener('input', () => { try { localStorage.setItem('elec_student_name', nameInput.value.trim()); } catch(e){} });
+        if (classInput) classInput.addEventListener('input', () => { try { localStorage.setItem('elec_student_class', classInput.value.trim()); } catch(e){} });
+      } catch (e) {}
+    }
+
+    /* ===================================================================
+       Top Tab Switching System
+       =================================================================== */
+
+    window.switchMainTab = function(tabId, btn) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      // Redraw canvases when respective tabs become visible
+      if (tabId === 'tab-simulator') {
+        renderSchematic();
+      } else if (tabId === 'tab-bode-scope') {
+        renderBodePlot();
+        renderScope();
+      } else if (tabId === 'tab-math-synth') {
+        renderSolver();
+      }
+      playTone(440, 0.08);
+    };
+
+    /* ===================================================================
+       Event Listeners & Slider Sync
+       =================================================================== */
+
+    function syncSlidersFromState() {
+      document.getElementById('slider-r1').value = state.r1 / 1000;
+      document.getElementById('val-r1').textContent = `${(state.r1 / 1000).toFixed(1)} kΩ`;
+
+      document.getElementById('slider-r2').value = state.r2 / 1000;
+      document.getElementById('val-r2').textContent = `${(state.r2 / 1000).toFixed(1)} kΩ`;
+
+      document.getElementById('slider-rf').value = state.rf / 1000;
+      document.getElementById('val-rf').textContent = `${(state.rf / 1000).toFixed(1)} kΩ`;
+
+      document.getElementById('slider-rin').value = state.rin / 1000;
+      document.getElementById('val-rin').textContent = `${(state.rin / 1000).toFixed(1)} kΩ`;
+
+      document.getElementById('slider-c1').value = (state.c1 * 1e9).toFixed(1);
+      document.getElementById('val-c1').textContent = `${(state.c1 * 1e9).toFixed(1)} nF`;
+
+      document.getElementById('slider-c2').value = (state.c2 * 1e9).toFixed(1);
+      document.getElementById('val-c2').textContent = `${(state.c2 * 1e9).toFixed(1)} nF`;
+
+      document.getElementById('val-freq').textContent = state.freq < 1000 ? `${state.freq.toFixed(0)} Hz` : `${(state.freq/1000).toFixed(2)} kHz`;
+      document.getElementById('slider-amp').value = state.amp;
+      document.getElementById('val-amp').textContent = `${state.amp.toFixed(2)} Vp-p`;
+    }
+
+    function updateAll() {
+      renderSchematic();
+      renderBodePlot();
+      renderScope();
+      renderSolver();
+    }
+
+    function initEvents() {
+      // Topology Selection Tabs
+      document.querySelectorAll('.topo-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.topo-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          state.topology = tab.getAttribute('data-topo');
+
+          const is2nd = state.topology.includes('sallen') || state.topology === 'mfb_bpf' || state.topology === 'twin_notch';
+          document.getElementById('group-r2').style.display = is2nd ? 'block' : 'none';
+          document.getElementById('group-c2').style.display = is2nd ? 'block' : 'none';
+
+          const titles = {
+            lpf1: 'วงจรกรองความถี่ต่ำผ่านอันดับ 1 (Active LPF 1st Order)',
+            hpf1: 'วงจรกรองความถี่สูงผ่านอันดับ 1 (Active HPF 1st Order)',
+            sallen_lpf: 'วงจรกรอง Sallen-Key LPF อันดับ 2 (Butterworth -40dB/dec)',
+            sallen_hpf: 'วงจรกรอง Sallen-Key HPF อันดับ 2 (Butterworth +40dB/dec)',
+            mfb_bpf: 'วงจรกรองแถบความถี่ผ่าน Multiple-Feedback (MFB Band-Pass)',
+            twin_notch: 'วงจรดักสัญญาณ Active Twin-T Notch Filter (50/60Hz Hum)'
+          };
+          document.getElementById('circuit-title').textContent = titles[state.topology] || 'Active Filter Circuit';
+          document.getElementById('mode-badge').textContent = state.topology.toUpperCase();
+
+          updateAll();
+          playTone(calculateFilterParameters().fc, 0.15);
+        });
+      });
+
+      // Sliders
+      document.getElementById('slider-r1').addEventListener('input', e => {
+        state.r1 = parseFloat(e.target.value) * 1000;
+        document.getElementById('val-r1').textContent = `${parseFloat(e.target.value).toFixed(1)} kΩ`;
+        updateAll();
+      });
+
+      document.getElementById('slider-r2').addEventListener('input', e => {
+        state.r2 = parseFloat(e.target.value) * 1000;
+        document.getElementById('val-r2').textContent = `${parseFloat(e.target.value).toFixed(1)} kΩ`;
+        updateAll();
+      });
+
+      document.getElementById('slider-rf').addEventListener('input', e => {
+        state.rf = parseFloat(e.target.value) * 1000;
+        document.getElementById('val-rf').textContent = `${parseFloat(e.target.value).toFixed(1)} kΩ`;
+        updateAll();
+      });
+
+      document.getElementById('slider-rin').addEventListener('input', e => {
+        state.rin = parseFloat(e.target.value) * 1000;
+        document.getElementById('val-rin').textContent = `${parseFloat(e.target.value).toFixed(1)} kΩ`;
+        updateAll();
+      });
+
+      document.getElementById('slider-c1').addEventListener('input', e => {
+        state.c1 = parseFloat(e.target.value) * 1e-9;
+        document.getElementById('val-c1').textContent = `${parseFloat(e.target.value).toFixed(1)} nF`;
+        updateAll();
+      });
+
+      document.getElementById('slider-c2').addEventListener('input', e => {
+        state.c2 = parseFloat(e.target.value) * 1e-9;
+        document.getElementById('val-c2').textContent = `${parseFloat(e.target.value).toFixed(1)} nF`;
+        updateAll();
+      });
+
+      document.getElementById('slider-freq').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        state.freq = Math.pow(10, 1 + (val / 600) * 5);
+        document.getElementById('val-freq').textContent = state.freq < 1000 ? `${state.freq.toFixed(0)} Hz` : `${(state.freq/1000).toFixed(2)} kHz`;
+        updateAll();
+      });
+
+      document.getElementById('slider-amp').addEventListener('input', e => {
+        state.amp = parseFloat(e.target.value);
+        document.getElementById('val-amp').textContent = `${state.amp.toFixed(2)} Vp-p`;
+        updateAll();
+      });
+
+      document.getElementById('chk-real-model').addEventListener('change', e => {
+        state.useReal741 = e.target.checked;
+        document.getElementById('opamp-model-badge').textContent = state.useReal741 ? 'μA741 Core' : 'Ideal Op-Amp';
+        updateAll();
+      });
+
+      // Preset Chips
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const p = chip.getAttribute('data-preset');
+          if (p === 'subwoofer') {
+            state.topology = 'lpf1';
+            state.r1 = 13000; state.c1 = 100e-9; state.rf = 10000; state.rin = 10000; state.freq = 120;
+          } else if (p === 'voice') {
+            state.topology = 'mfb_bpf';
+            state.r1 = 10000; state.r2 = 47000; state.c1 = 10e-9; state.c2 = 10e-9; state.freq = 1000;
+          } else if (p === 'hum50') {
+            state.topology = 'twin_notch';
+            state.r1 = 31800; state.c1 = 100e-9; state.rf = 10000; state.rin = 10000; state.freq = 50;
+          } else if (p === 'butter1k') {
+            state.topology = 'sallen_lpf';
+            state.r1 = 16000; state.r2 = 16000; state.c1 = 10e-9; state.c2 = 10e-9; state.rf = 5860; state.rin = 10000; state.freq = 1000;
+          } else if (p === 'ultrasonic') {
+            state.topology = 'lpf1';
+            state.r1 = 795; state.c1 = 10e-9; state.rf = 10000; state.rin = 10000; state.freq = 20000;
+          }
+          document.querySelectorAll('.topo-tab').forEach(t => {
+            t.classList.toggle('active', t.getAttribute('data-topo') === state.topology);
+          });
+          syncSlidersFromState();
+          updateAll();
+          playTone(state.freq, 0.2);
+        });
+      });
+
+      // Canvas Buttons
+      document.getElementById('btn-toggle-pinout').addEventListener('click', () => {
+        state.showPinout = !state.showPinout;
+        renderSchematic();
+      });
+
+      document.getElementById('btn-toggle-flow').addEventListener('click', () => {
+        state.showFlow = !state.showFlow;
+        renderSchematic();
+      });
+
+      document.getElementById('btn-toggle-real741').addEventListener('click', () => {
+        state.useReal741 = !state.useReal741;
+        document.getElementById('chk-real-model').checked = state.useReal741;
+        updateAll();
+      });
+
+      document.getElementById('btn-audio-mute').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('btn-audio-mute').innerHTML = state.soundEnabled ?
+          '<i class="fa-solid fa-volume-high"></i> <span>เสียง: เปิด</span>' :
+          '<i class="fa-solid fa-volume-xmark"></i> <span>เสียง: ปิด</span>';
+      });
+
+      document.getElementById('btn-reset-circuit').addEventListener('click', () => {
+        state.topology = 'lpf1';
+        state.r1 = 10000; state.r2 = 10000; state.rf = 10000; state.rin = 10000;
+        state.c1 = 10e-9; state.c2 = 10e-9; state.freq = 1000; state.amp = 2.0;
+        syncSlidersFromState();
+        updateAll();
+        playTone(1000, 0.15);
+      });
+
+      document.getElementById('btn-run-synth').addEventListener('click', synthesizeComponents);
+
+      initGasUrlIntegration('active_filter');
+
+      // Animation Loop for Current flow & Oscilloscope
+      function animLoop() {
+        if (state.activeTab === 'tab-simulator' && state.showFlow) {
+          renderSchematic();
+        }
+        if (state.activeTab === 'tab-bode-scope') {
+          renderScope();
+        }
+        requestAnimationFrame(animLoop);
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncSlidersFromState();
+      updateAll();
+      renderQuiz();
+      updateHistoryTable();
+      initEvents();
+    });
+  
+
+async function testGasConnection() {
+  const gasInput = document.getElementById('gas-url');
+  const gasUrl = gasInput ? gasInput.value.trim() : '';
+  if (!gasUrl) {
+    alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+    return;
+  }
+  if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+    alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+    return;
+  }
+  const btn = document.getElementById('btn-test-gas');
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+  }
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'testConnection',
+        activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+        timestamp: new Date().toLocaleString('th-TH')
+      })
+    });
+    alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+  } catch (err) {
+    alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1017,13 +1017,19 @@
         <div class="card-title-text"><i class="fa-solid fa-clock-rotate-left"></i> ข้อมูลผู้เรียนและประวัติการส่งคะแนน</div>
       </div>
       
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.1rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
+        <div>
+          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">รหัสประจำตัวนักเรียน:</label>
+          <input type="text" id="input-student-id" placeholder="เช่น 66301040001">
+        </div>
         <div>
           <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
           <input type="text" id="student-name" placeholder="เช่น นายสมศักดิ์ วงจรงาม">
         </div>
+        </div></div>
+      <div style="margin-bottom:0.85rem;">
         <div>
-          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม:</label>
+          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม (ห้อง):</label>
           <input type="text" id="student-class" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์">
         </div>
       </div>
@@ -3063,47 +3069,58 @@ function selectQuizOption(qIdx, optIdx) {
 }
 
 function submitQuiz() {
+  state.quiz.submitted = true;
   let score = 0;
+  const wrongQuestions = [];
+
   OPAMP_QUIZ_QUESTIONS.forEach((q, idx) => {
     const userAns = state.quiz.answers[idx];
     const expEl = document.getElementById(`quiz-exp-${idx}`);
-    if (expEl) expEl.style.display = 'block';
 
     q.options.forEach((opt, optIdx) => {
       const lbl = document.getElementById(`label-q${idx}-opt${optIdx}`);
       if (lbl) {
         lbl.classList.remove('correct', 'incorrect');
-        if (optIdx === q.correct) lbl.classList.add('correct');
-        else if (userAns === optIdx && userAns !== q.correct) lbl.classList.add('incorrect');
+        if (optIdx === userAns) {
+          if (userAns === q.ans) lbl.classList.add('correct');
+          else lbl.classList.add('incorrect');
+        }
       }
     });
 
-    if (userAns === q.correct) score++;
+    if (userAns === q.ans) {
+      score++;
+      if (expEl) {
+        expEl.style.display = 'block';
+        expEl.style.borderLeftColor = '#22c55e';
+        expEl.style.color = '#86efac';
+        expEl.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+      }
+    } else {
+      wrongQuestions.push(idx + 1);
+      if (expEl) {
+        expEl.style.display = 'block';
+        expEl.style.borderLeftColor = '#ef4444';
+        expEl.style.color = '#fca5a5';
+        expEl.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองทบทวนเนื้อหาและคิดใหม่อีกครั้ง)';
+      }
+    }
   });
 
   state.quiz.score = score;
-  state.quiz.submitted = true;
-
   const badge = document.getElementById('quiz-score-badge');
-  if (badge) {
-    badge.textContent = `คะแนน: ${score} / ${OPAMP_QUIZ_QUESTIONS.length} (${(score/OPAMP_QUIZ_QUESTIONS.length*100).toFixed(0)}%)`;
+  if (badge) badge.textContent = `คะแนน: ${score} / ${OPAMP_QUIZ_QUESTIONS.length}`;
+  if (typeof playSound === 'function') playSound(score >= 7 ? 'success' : 'buzzer');
+
+  const total = OPAMP_QUIZ_QUESTIONS.length;
+  const percent = Math.round((score / total) * 100);
+  let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+  if (wrongQuestions.length === 0) {
+    msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
+  } else {
+    msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการคิดด้วยตนเอง)`;
   }
-
-  // Record history
-  const name = document.getElementById('student-name').value.trim() || 'นักศึกษา';
-  const timeStr = new Date().toLocaleTimeString('th-TH');
-  state.history.unshift({
-    timestamp: timeStr,
-    student: name,
-    activity: 'แบบทดสอบ Op-Amp',
-    score: `${score}/${OPAMP_QUIZ_QUESTIONS.length}`
-  });
-  renderHistory();
-
-  if (score >= 8) playSound('success');
-  else playSound('buzzer');
-
-  alert(`คุณทำแบบทดสอบได้ ${score} จาก ${OPAMP_QUIZ_QUESTIONS.length} คะแนน (${(score/OPAMP_QUIZ_QUESTIONS.length*100).toFixed(0)}%)`);
+  alert(msg);
 }
 
 function resetQuiz() {
@@ -3155,7 +3172,9 @@ async function saveToSheets() {
     return;
   }
   const payload = {
-    student: document.getElementById('student-name').value.trim() || 'นักศึกษา',
+    studentId: document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-',
+      student: document.getElementById('student-name').value.trim() || 'นักศึกษา',
+      studentName: document.getElementById('student-name').value.trim() || 'นักศึกษา',
     class: document.getElementById('student-class').value.trim() || '',
     activity: 'Op-Amp Interactive Lab Quiz',
     result: `${state.quiz.score}/${OPAMP_QUIZ_QUESTIONS.length}`,
@@ -3343,6 +3362,47 @@ function init() {
 }
 
 window.addEventListener('DOMContentLoaded', init);
+
+
+async function testGasConnection() {
+  const gasInput = document.getElementById('gas-url');
+  const gasUrl = gasInput ? gasInput.value.trim() : '';
+  if (!gasUrl) {
+    alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+    return;
+  }
+  if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+    alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+    return;
+  }
+  const btn = document.getElementById('btn-test-gas');
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+  }
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'testConnection',
+        activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+        timestamp: new Date().toLocaleString('th-TH')
+      })
+    });
+    alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+  } catch (err) {
+    alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+}
+
 </script>
 </body>
 </html>

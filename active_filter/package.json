@@ -1,0 +1,25 @@
+{
+  "name": "active-filter-learning-app",
+  "version": "1.0.0",
+  "description": "Active Filter Circuits (LPF, HPF, Sallen-Key 2nd-Order, MFB Band-Pass, Twin-T Notch) with Op-Amp 741 Interactive Learning Lab with Bode Plots, Web Audio Sweep, Dual-Trace Scope & Google Sheets Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "active-filter",
+    "opamp-741",
+    "sallen-key",
+    "multiple-feedback",
+    "twin-t-notch",
+    "low-pass-filter",
+    "high-pass-filter",
+    "band-pass-filter",
+    "bode-plot",
+    "slew-rate",
+    "electronics",
+    "simulator"
+  ],
+  "author": "Antigravity & allarm2553",
+  "license": "MIT"
+}

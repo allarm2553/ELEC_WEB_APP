@@ -24,7 +24,7 @@ npm start
 
 ---
 
-## 📚 รายชื่อ 13 ห้องปฏิบัติการและการเข้าถึง (13 Virtual Labs)
+## 📚 รายชื่อ 14 ห้องปฏิบัติการและการเข้าถึง (14 Virtual Labs)
 
 | ลำดับ | ห้องปฏิบัติการ (Learning Lab) | โฟลเดอร์ | Sub-path (Server 8080) | พอร์ตเฉพาะ (Standalone) | เนื้อหาและจุดเด่นหลัก |
 | :---: | :--- | :--- | :--- | :---: | :--- |
@@ -41,6 +41,7 @@ npm start
 | **11** | **Power Amplifier Classes** | `power_amp` | [`/power-amp/`](http://localhost:8080/power-amp/) | `3010` | วงจรขยายกำลัง Class A, B, AB, C, D, Conduction Angle θ, Q-Point, Crossover, Web Audio Tone Synth |
 | **12** | **Passive Filters Lab** | `passive_filter` | [`/passive-filter/`](http://localhost:8080/passive-filter/) | `3011` | วงจรกรอง RC, RL, RLC (Low-Pass, High-Pass, Band-Pass, Notch), Bode Plot Logarithmic, กวาดความถี่เสียงจริง |
 | **13** | **Signal Analysis & Waveforms** | `signal_analysis` | [`/signal/`](http://localhost:8080/signal/) | `3012` | กายวิภาคสัญญาณ (Sine, Square, Triangle, Sawtooth, DC), พารามิเตอร์ $V_p, V_{p-p}, V_{rms}, V_{avg}, T, f, \omega, \lambda$, เฟเซอร์, Fourier Harmonics $N=1..25$, Web Audio Synth |
+| **14** | **Active Filters (Op-Amp 741)** | `active_filter` | [`/active-filter/`](http://localhost:8080/active-filter/) | `3013` | วงจรกรองแอคทีฟ 1st/2nd Order LPF, HPF, Sallen-Key Butterworth (-40dB/dec), MFB Band-Pass, Twin-T Notch 50Hz, ข้อจำกัด 741 (GBW & Slew Rate), เครื่องมือคำนวณ E12/E24 |
 
 ---
 

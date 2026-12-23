@@ -636,6 +636,7 @@
       border-color: var(--accent-blue);
     }
 
+    .quiz-opt-btn.selected { background: rgba(14, 165, 233, 0.25); border-color: #0ea5e9; color: #38bdf8; font-weight: 600; }
     .quiz-opt-btn.correct {
       background: rgba(16, 185, 129, 0.2) !important;
       border-color: var(--accent-green) !important;
@@ -1329,7 +1330,8 @@
           </div>
 
           <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
-            <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
+            <button class="btn-submit" onclick="checkQuizScore()" style="background:linear-gradient(135deg, #0284c7, #0369a1); border-color:#38bdf8;"><i class="fa-solid fa-list-check"></i> ตรวจสอบคะแนน</button>
+              <button class="action-btn" onclick="exportQuizCSV()"><i class="fa-solid fa-file-csv"></i> ส่งออกไฟล์ CSV</button>
             <button class="btn-submit" onclick="submitQuizToSheets()"><i class="fa-solid fa-paper-plane"></i> บันทึกผลสอบลง Google Sheets</button>
           </div>
         </div>
@@ -1343,15 +1345,19 @@
             </div>
           </div>
           
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.1rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.85rem;">
             <div>
-              <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
+              <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">รหัสประจำตัวนักเรียน:</label>
+              <input type="text" id="input-student-id" class="input-field" placeholder="เช่น 66301040001" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
               <input type="text" id="input-student-name" class="input-field" placeholder="เช่น นายสมศักดิ์ วงจรงาม" style="width:100%;">
             </div>
-            <div>
-              <label style="font-size:0.82rem;color:var(--text-muted);display:block;margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม:</label>
-              <input type="text" id="input-student-class" class="input-field" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์" style="width:100%;">
-            </div>
+          </div>
+          <div style="margin-bottom:0.85rem;">
+            <label style="font-size:0.82rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">ระดับชั้น / กลุ่ม (ห้อง):</label>
+            <input type="text" id="input-student-class" class="input-field" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์ ห้อง 1" style="width:100%;">
           </div>
 
           <div style="margin-bottom:1.1rem;">
@@ -2538,25 +2544,76 @@
     }
 
     function checkQuizAnswer(qIdx, optIdx, btn) {
-      if (state.quiz.answered[qIdx] !== undefined) return; // Prevent re-answer
-
-      const q = QUIZ_QUESTIONS[qIdx];
-      const isCorrect = optIdx === q.ans;
-      state.quiz.answered[qIdx] = isCorrect;
+      // Just record selection
+      if (!state.quiz.userAnswers) state.quiz.userAnswers = {};
+      state.quiz.userAnswers[qIdx] = optIdx;
 
       const card = btn.closest('.quiz-question-card');
       const allBtns = card.querySelectorAll('.quiz-opt-btn');
+      allBtns.forEach((b, idx) => {
+        b.classList.remove('selected', 'correct', 'wrong');
+        if (idx === optIdx) b.classList.add('selected');
+      });
 
-      if (isCorrect) {
-        btn.classList.add('correct');
-        state.quiz.score++;
+      const exp = document.getElementById(`quiz-explain-${qIdx}`);
+      if (exp) exp.style.display = 'none';
+    }
+
+    function checkQuizScore() {
+      const qList = (typeof QUIZ_QUESTIONS !== 'undefined') ? QUIZ_QUESTIONS : QUIZ_DATA;
+      let score = 0;
+      const wrongQuestions = [];
+      if (!state.quiz.userAnswers) state.quiz.userAnswers = {};
+
+      qList.forEach((q, qIdx) => {
+        const userChoice = state.quiz.userAnswers[qIdx];
+        const isCorrect = (userChoice === q.ans);
+        const card = document.querySelectorAll('.quiz-question-card')[qIdx];
+        const exp = document.getElementById(`quiz-explain-${qIdx}`);
+
+        if (card) {
+          const allBtns = card.querySelectorAll('.quiz-opt-btn');
+          allBtns.forEach((b, idx) => {
+            b.classList.remove('correct', 'wrong');
+            if (idx === userChoice) {
+              if (isCorrect) b.classList.add('correct');
+              else b.classList.add('wrong');
+            }
+          });
+        }
+
+        if (isCorrect) {
+          score++;
+          if (exp) {
+            exp.style.display = 'block';
+            exp.style.borderLeftColor = '#22c55e';
+            exp.style.color = '#86efac';
+            exp.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+          }
+        } else {
+          wrongQuestions.push(qIdx + 1);
+          if (exp) {
+            exp.style.display = 'block';
+            exp.style.borderLeftColor = '#ef4444';
+            exp.style.color = '#fca5a5';
+            exp.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองทบทวนเนื้อหาและคิดใหม่อีกครั้ง)';
+          }
+        }
+      });
+
+      state.quiz.score = score;
+      const scoreVal = document.getElementById('quiz-score-val');
+      if (scoreVal) scoreVal.textContent = score;
+
+      const total = qList.length;
+      const percent = Math.round((score / total) * 100);
+      let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+      if (wrongQuestions.length === 0) {
+        msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
       } else {
-        btn.classList.add('wrong');
-        allBtns[q.ans].classList.add('correct');
+        msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการคิดด้วยตนเอง)`;
       }
-
-      document.getElementById(`quiz-explain-${qIdx}`).style.display = 'block';
-      document.getElementById('quiz-score-val').textContent = state.quiz.score;
+      alert(msg);
     }
 
     function resetQuiz() {
@@ -2567,31 +2624,33 @@
     }
 
     function exportQuizCSV() {
-      const student = document.getElementById('input-student-name').value.trim() || 'นักศึกษา';
-      const sClass = document.getElementById('input-student-class').value.trim() || 'ทั่วไป';
+      const studentId = document.getElementById("input-student-id") ? document.getElementById("input-student-id").value.trim() || "-" : "-";
+      const student = document.getElementById("input-student-name").value.trim() || "นักศึกษา";
+      const sClass = document.getElementById("input-student-class").value.trim() || "ทั่วไป";
 
-      let csv = 'Timestamp,Student,Class,Activity,Score,Evaluation\n';
+      let csv = "\uFEFFTimestamp,StudentID,Student,Class,Activity,Score,Evaluation\r\n";
       if (state.history && state.history.length > 0) {
         state.history.forEach(r => {
-          csv += `"${r.timestamp}","${r.student}","${r.class || ''}","${r.activity}","${r.result}","${r.note || ''}"\n`;
+          csv += `"${r.timestamp}","${r.studentId || studentId}","${r.student}","${r.class || sClass}","${r.activity}","${r.result}","${r.note || ""}"\r\n`;
         });
       } else {
-        const timestamp = new Date().toLocaleString('th-TH');
-        const passText = state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวนเพิ่มเติม';
-        csv += `"${timestamp}","${student}","${sClass}","Power Amp Quiz","${state.quiz.score}/10","${passText}"\n`;
+        const timestamp = new Date().toLocaleString("th-TH");
+        const passText = (state.quiz && state.quiz.score >= 5) ? "ผ่านเกณฑ์" : "ควรทบทวนเพิ่มเติม";
+        csv += `"${timestamp}","${studentId}","${student}","${sClass}","Quiz","${(state.quiz && state.quiz.score) || 0}/10","${passText}"\r\n`;
       }
 
-      // UTF-8 BOM download
-      const blob = new Blob([String.fromCharCode(0xFEFF) + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Power_Amp_Quiz_${student.replace(/\s+/g, '_')}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Quiz_" + studentId + "_" + Date.now() + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
     }
 
     async function submitQuizToSheets() {
+      const studentId = document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-';
       const student = document.getElementById('input-student-name').value.trim();
       const sClass = document.getElementById('input-student-class').value.trim();
       const gasUrl = document.getElementById('gas-url').value.trim();
@@ -2607,8 +2666,11 @@
       }
 
       const payload = {
+        studentId: studentId,
         student: student,
+        studentName: student,
         class: sClass,
+        studentClass: sClass,
         activity: 'Power Amplifier Classes Quiz (10 ข้อ)',
         result: `${state.quiz.score} / 10 คะแนน`,
         note: `คลาสที่ศึกษา: Class A, B, AB, C, D (คะแนน ${state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'})`
@@ -2627,8 +2689,11 @@
         if (!state.history) state.history = [];
         state.history.unshift({
           timestamp: timeStr,
-          student: student,
-          class: sClass,
+          studentId: studentId,
+        student: student,
+        studentName: student,
+        class: sClass,
+        studentClass: sClass,
           activity: 'Power Amp Quiz',
           result: `${state.quiz.score} / 10`,
           note: state.quiz.score >= 5 ? 'ผ่านเกณฑ์' : 'ควรทบทวน'
@@ -2706,6 +2771,16 @@
         if (gasInput) {
           gasInput.addEventListener('input', () => {
             try { localStorage.setItem(prefix + '_gas_url', gasInput.value.trim()); } catch(e){}
+          });
+        }
+        const queryId = urlParams.get('id') || urlParams.get('student_id');
+        if (queryId) localStorage.setItem('elec_student_id', queryId.trim());
+        const savedId = localStorage.getItem('elec_student_id');
+        const idInput = document.getElementById('input-student-id');
+        if (savedId && idInput) idInput.value = savedId;
+        if (idInput) {
+          idInput.addEventListener('input', () => {
+            try { localStorage.setItem('elec_student_id', idInput.value.trim()); } catch(e){}
           });
         }
         const savedName = localStorage.getItem('elec_student_name');
@@ -2969,6 +3044,47 @@
       updateClassDSim();
       requestAnimationFrame(animationLoop);
     });
-  </script>
+  
+
+async function testGasConnection() {
+  const gasInput = document.getElementById('gas-url');
+  const gasUrl = gasInput ? gasInput.value.trim() : '';
+  if (!gasUrl) {
+    alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+    return;
+  }
+  if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+    alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+    return;
+  }
+  const btn = document.getElementById('btn-test-gas');
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+  }
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'testConnection',
+        activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+        timestamp: new Date().toLocaleString('th-TH')
+      })
+    });
+    alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+  } catch (err) {
+    alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+}
+
+</script>
 </body>
 </html>

@@ -1565,7 +1565,7 @@
           <div class="card-title">
             <div class="card-title-text">
               <i class="fa-solid fa-list-check"></i>
-              <span>แบบทดสอบความรู้เรื่องตัวต้านทานและวงจร (Resistor Quiz)</span>
+              <span>แบบทดสอบความรู้เรื่องตัวต้านทานและวงจร (Resistor Quiz 12 ข้อ)</span>
             </div>
             <span class="status-badge" id="quiz-score-badge">คะแนน: 0 / 12</span>
           </div>
@@ -1574,9 +1574,9 @@
             <!-- Questions rendered via JS -->
           </div>
 
-          <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+          <div style="display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap;">
             <button class="btn btn-primary" id="btn-submit-quiz" onclick="submitQuiz()">
-              <i class="fa-solid fa-paper-plane"></i> ตรวจคำตอบและส่งคะแนน
+              <i class="fa-solid fa-list-check"></i> ตรวจสอบคะแนน
             </button>
             <button class="btn btn-secondary" onclick="resetQuiz()">
               <i class="fa-solid fa-arrow-rotate-right"></i> ทำแบบทดสอบใหม่
@@ -1593,46 +1593,61 @@
             </div>
           </div>
 
+          <!-- Row 1: Student ID & Student Name (Grid 2 cols) -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
             <div class="control-group" style="margin-bottom: 0;">
               <div class="control-label-row">
-                <span>ชื่อ-นามสกุล / รหัสนักศึกษา:</span>
+                <span>รหัสประจำตัวนักเรียน:</span>
               </div>
-              <input type="text" id="student-name-input" placeholder="เช่น นายสมชาย ใจดี (ID: 67012345)" value="นักศึกษาทดลอง">
+              <input type="text" id="input-student-id" placeholder="เช่น 66301040001">
             </div>
             <div class="control-group" style="margin-bottom: 0;">
               <div class="control-label-row">
-                <span>ระดับชั้น / แผนกวิชา:</span>
+                <span>ชื่อ-นามสกุล ผู้เรียน:</span>
               </div>
-              <input type="text" id="student-class-input" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์">
+              <input type="text" id="student-name-input" placeholder="เช่น นายสมชาย ใจดี" value="นักศึกษาทดลอง">
             </div>
           </div>
 
-          <div class="control-group">
+          <!-- Row 2: Class / Section (Full width) -->
+          <div class="control-group" style="margin-bottom: 0.75rem;">
             <div class="control-label-row">
-              <span><i class="fa-brands fa-google-drive" style="color:#38bdf8;"></i> Google Apps Script Web App URL:</span>
-              <div style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;">
-          <a href="./Code.gs" download="Code_resistor-sheet-app.gs" title="ดาวน์โหลดไฟล์ Code.gs ประจำบทนี้" style="padding:2px 8px;font-size:0.75rem;background:rgba(59,130,246,0.2);border:1px solid #3b82f6;color:#93c5fd;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
-            <i class="fa-solid fa-download"></i> โหลด Code.gs
-          </a>
-          <button type="button" onclick="copyCodeGsContent('resistor-sheet-app')" title="คัดลอกโค้ด Code.gs ไปวางใน Google Apps Script" style="padding:2px 8px;font-size:0.75rem;background:rgba(168,85,247,0.2);border:1px solid #a855f7;color:#d8b4fe;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-            <i class="fa-solid fa-copy"></i> คัดลอก Code.gs
-          </button>
-          <button type="button" class="btn btn-sm" onclick="copyStudentShareLink('resistor')" title="คัดลอกลิงก์ที่แนบ Google Apps Script ส่งให้นักเรียน" style="padding: 2px 8px; font-size: 0.72rem; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-                <i class="fa-solid fa-share-nodes"></i> คัดลอกลิงก์ให้นักเรียน
-              </button>
-        </div>
+              <span>ระดับชั้น / แผนกวิชา (ห้อง):</span>
             </div>
-            <input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:var(--font-mono); font-size:0.8rem;">
+            <input type="text" id="student-class-input" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์ ห้อง 1">
           </div>
 
-          <div class="control-group">
+          <!-- Row 3: Google Apps Script Web App URL & 4 Action Buttons -->
+          <div class="control-group" style="margin-bottom: 0.75rem;">
+            <div class="control-label-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 0.35rem;">
+              <span><i class="fa-brands fa-google-drive" style="color:#38bdf8;"></i> Google Apps Script Web App URL:</span>
+              <div style="display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+                <a href="./Code.gs" download="Code_resistor-sheet-app.gs" title="ดาวน์โหลดไฟล์ Code.gs ประจำบทนี้" style="padding: 2px 8px; font-size: 0.75rem; background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; color: #93c5fd; border-radius: 4px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-solid fa-download"></i> โหลด Code.gs
+                </a>
+                <button type="button" onclick="copyCodeGsContent('resistor-sheet-app')" title="คัดลอกโค้ด Code.gs ไปวางใน Google Apps Script" style="padding: 2px 8px; font-size: 0.75rem; background: rgba(168,85,247,0.2); border: 1px solid #a855f7; color: #d8b4fe; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-solid fa-copy"></i> คัดลอก Code.gs
+                </button>
+                <button type="button" id="btn-test-gas" onclick="testGasConnection()" title="ทดสอบการเชื่อมต่อกับ Google Apps Script Web App" style="padding: 2px 8px; font-size: 0.75rem; background: rgba(234,179,8,0.2); border: 1px solid #eab308; color: #fde047; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-solid fa-bolt"></i> ทดสอบการเชื่อมต่อ
+                </button>
+                <button type="button" class="btn btn-sm" onclick="copyStudentShareLink('resistor')" title="คัดลอกลิงก์ที่แนบ Google Apps Script ส่งให้นักเรียน" style="padding: 2px 8px; font-size: 0.72rem; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-solid fa-share-nodes"></i> คัดลอกลิงก์ให้นักเรียน
+                </button>
+              </div>
+            </div>
+            <input type="url" id="gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="font-family:var(--font-mono); font-size:0.8rem; width: 100%;">
+          </div>
+
+          <!-- Row 4: Lab Note -->
+          <div class="control-group" style="margin-bottom: 0.85rem;">
             <div class="control-label-row">
               <span>หมายเหตุการทดลอง (Lab Note):</span>
             </div>
             <input type="text" id="lab-note-input" placeholder="เช่น บันทึกการทดลองการวัดค่า V, I, P, R ในวงจรผสม">
           </div>
 
+          <!-- Row 5: Action Buttons (Save & Sync + Export CSV) -->
           <div style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem;">
             <button class="btn btn-success" style="flex:1;" onclick="saveCurrentExperiment()">
               <i class="fa-solid fa-cloud-arrow-up"></i> บันทึกผลลงระบบ (Save &amp; Sync)
@@ -1859,6 +1874,7 @@
       if (tabId === 'tab-circuits') renderCircuitLab();
       if (tabId === 'tab-divider') renderDividerLab();
       if (tabId === 'tab-power-dmm') { onPowerSimulationChange(); updateDmmMeasurement(); }
+      if (tabId === 'tab-quiz') renderQuiz();
     }
 
     /* ================================================================= */
@@ -3083,6 +3099,20 @@
 
     function setDividerMeterMode(mMode) {
       state.divider.meterMode = mMode;
+
+      // หากผู้เรียนเลือกวัดกระแสโหลด (amp) หรือวัดกำลังไฟฟ้า (watt) แต่สวิตช์โหลดยังปิดอยู่ ให้เปิดโหลดให้อัตโนมัติ เพื่อให้กระแสไหลครบวงจร ไม่เกิดภาพสับสน
+      if ((mMode === 'amp' || mMode === 'watt') && !state.divider.hasLoad) {
+        state.divider.hasLoad = true;
+        const loadCheckbox = document.getElementById('vdiv-has-load');
+        if (loadCheckbox) loadCheckbox.checked = true;
+        const loadCtrl = document.getElementById('vdiv-load-control');
+        if (loadCtrl) {
+          loadCtrl.style.opacity = '1';
+          loadCtrl.style.pointerEvents = 'auto';
+        }
+        showToast('เปิดโหลด RL อัตโนมัติ เพื่อให้แอมมิเตอร์มีกระแสไหลผ่านครบวงจร', false);
+      }
+
       const modes = ['volt', 'amp', 'watt'];
       modes.forEach(m => {
         const btn = document.getElementById(`div-mbtn-${m}`);
@@ -3153,101 +3183,208 @@
 
     function drawVoltageDividerSVG(vin, r1, r2, hasLoad, rl, vout, dMeterMode) {
       const svg = document.getElementById('divider-live-svg');
-      let meterDisplay = '';
+      if (!svg) return;
 
+      const topY = 40;
+      const botY = 225;
+      const midY = 135;
+      const srcX = 75;
+      const divX = 220;
+      const loadX = 520;
+
+      let meterDisplay = '';
+      let loadBranch = '';
+      let topBranchToLoad = '';
+
+      // --- 1. R_L (Load Resistor) Branch ---
+      if (hasLoad) {
+        loadBranch = `
+          <!-- Load Resistor RL connected -->
+          <line x1="${loadX}" y1="${midY}" x2="${loadX}" y2="154" stroke="#64748b" stroke-width="3.5"/>
+          <rect x="${loadX - 12}" y="154" width="24" height="48" rx="4" fill="#8fa9c4" stroke="#f59e0b" stroke-width="2"/>
+          <text x="${loadX + 18}" y="182" fill="#f59e0b" font-size="11.5" font-weight="700">RL: ${formatOhms(rl)}</text>
+          <line x1="${loadX}" y1="202" x2="${loadX}" y2="${botY}" stroke="#64748b" stroke-width="3.5"/>
+          <circle cx="${loadX}" cy="${botY}" r="4.5" fill="#64748b"/>
+        `;
+      } else {
+        // No load (Open circuit switch)
+        loadBranch = `
+          <!-- Open Switch for Load -->
+          <line x1="${loadX}" y1="${midY}" x2="${loadX}" y2="150" stroke="#64748b" stroke-width="2.5" stroke-dasharray="3"/>
+          <line x1="${loadX}" y1="150" x2="${loadX + 16}" y2="135" stroke="#f43f5e" stroke-width="2.5"/>
+          <circle cx="${loadX}" cy="150" r="3.5" fill="#f43f5e"/>
+          <circle cx="${loadX}" cy="165" r="3.5" fill="#64748b"/>
+          <rect x="${loadX - 12}" y="168" width="24" height="38" rx="4" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3"/>
+          <text x="${loadX + 18}" y="190" fill="#64748b" font-size="10" font-weight="600">RL (ปลดออก)</text>
+          <line x1="${loadX}" y1="206" x2="${loadX}" y2="${botY}" stroke="#64748b" stroke-width="2.5" stroke-dasharray="3"/>
+        `;
+      }
+
+      // --- 2. Meter Display by Mode ---
       if (dMeterMode === 'volt') {
+        // Direct wire from Vout node to Load node
+        topBranchToLoad = `
+          <line x1="${divX}" y1="${midY}" x2="${hasLoad ? loadX : loadX - 30}" y2="${midY}" stroke="#10b981" stroke-width="3.5"/>
+        `;
+        // Voltmeter on the far right (x = 540)
+        const vMeterX = 540;
+        const vMeterY = 75;
         meterDisplay = `
-          ${drawMeterDMM(550, 135, 'volt', vout.toFixed(2), 'V', 'โวลต์มิเตอร์วัด Vout (ขนาน)')}
-          <path d="M 480 135 L 300 135" stroke="#ef4444" stroke-width="2" fill="none" stroke-dasharray="3"/>
-          <path d="M 520 176 L 480 230" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="3"/>
-          <circle cx="300" cy="135" r="5" fill="#ef4444"/>
-          <circle cx="480" cy="230" r="5" fill="#64748b"/>
+          ${drawMeterDMM(vMeterX, vMeterY, 'volt', vout.toFixed(2), 'V', 'โวลต์มิเตอร์วัด Vout (ขนาน)')}
+          <!-- Red probe (+) connects to Vout node (220, 135) -->
+          <path d="M ${vMeterX - 30} ${vMeterY + 26} C ${vMeterX - 30} 125, 260 110, ${divX} ${midY}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <!-- Black probe (-) connects to Ground (540, 225) -->
+          <path d="M ${vMeterX + 30} ${vMeterY + 26} C ${vMeterX + 30} 160, ${vMeterX} 190, ${vMeterX} ${botY}" stroke="#64748b" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <circle cx="${divX}" cy="${midY}" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="${vMeterX}" cy="${botY}" r="5" fill="#64748b" stroke="#fff" stroke-width="1.5"/>
+          <rect x="230" y="8" width="310" height="20" rx="4" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.3)" stroke-width="1"/>
+          <text x="385" y="22" fill="#fca5a5" font-size="10" font-weight="700" text-anchor="middle">🔴 โวลต์มิเตอร์ต่อวัดแบบขนาน (Parallel) คร่อมจุด Vout เทียบกราวด์</text>
         `;
       } else if (dMeterMode === 'amp') {
         const iLoad = hasLoad ? (vout / rl * 1000).toFixed(2) : '0.00';
-        meterDisplay = `
-          ${drawMeterDMM(550, 135, 'amp', iLoad, 'mA', 'แอมมิเตอร์วัดกระแสโหลด I_L')}
-          <circle cx="300" cy="135" r="5" fill="#ef4444"/>
-          <circle cx="410" cy="135" r="5" fill="#64748b"/>
-          <path d="M 480 135 L 300 135" stroke="#ef4444" stroke-width="2" fill="none"/>
-          <path d="M 520 176 L 410 135" stroke="#64748b" stroke-width="2" fill="none"/>
-          <text x="355" y="125" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">✂️ ตัดสายเข้าโหลด</text>
-        `;
+        const aMeterX = 370;
+        const aMeterY = 72;
+
+        if (hasLoad) {
+          // Ammeter in series between Vout (divX, midY) and Load (loadX, midY)
+          topBranchToLoad = `
+            <!-- Red lead: Vout -> Ammeter (+) -->
+            <path d="M ${divX} ${midY} C ${divX + 40} ${midY}, ${aMeterX - 50} ${aMeterY + 26}, ${aMeterX - 30} ${aMeterY + 26}" stroke="#ef4444" stroke-width="3" fill="none"/>
+            <!-- Black lead: Ammeter (-) -> Load RL (+) -->
+            <path d="M ${aMeterX + 30} ${aMeterY + 26} C ${aMeterX + 60} ${aMeterY + 26}, ${loadX - 50} ${midY}, ${loadX} ${midY}" stroke="#38bdf8" stroke-width="3" fill="none"/>
+            <!-- Current flow arrows -->
+            <g fill="#ef4444" font-size="10" font-weight="800">
+              <text x="${divX + 30}" y="${midY - 8}">I_L ➔</text>
+            </g>
+            <g fill="#38bdf8" font-size="10" font-weight="800">
+              <text x="${loadX - 55}" y="${midY - 8}">➔ เข้า RL</text>
+            </g>
+          `;
+          meterDisplay = `
+            ${drawMeterDMM(aMeterX, aMeterY, 'amp', iLoad, 'mA', 'แอมมิเตอร์วัดกระแสโหลด I_L (อนุกรม)')}
+            <circle cx="${divX}" cy="${midY}" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="${loadX}" cy="${midY}" r="5.5" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>
+            <rect x="215" y="8" width="350" height="20" rx="4" fill="rgba(6,182,212,0.15)" stroke="rgba(6,182,212,0.3)" stroke-width="1"/>
+            <text x="390" y="22" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">🔵 แอมมิเตอร์ต่อแทรกอนุกรม (In-Series): กระแสไหลออกจาก Vout ➔ ผ่านมิเตอร์ ➔ เข้าโหลด RL</text>
+          `;
+        } else {
+          // No load: Open circuit
+          topBranchToLoad = `
+            <!-- Wire from Vout to meter only, no complete circuit -->
+            <path d="M ${divX} ${midY} C ${divX + 40} ${midY}, ${aMeterX - 50} ${aMeterY + 26}, ${aMeterX - 30} ${aMeterY + 26}" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+            <path d="M ${aMeterX + 30} ${aMeterY + 26} C ${aMeterX + 50} ${aMeterY + 26}, ${loadX - 40} 135, ${loadX} 135" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="3"/>
+          `;
+          meterDisplay = `
+            ${drawMeterDMM(aMeterX, aMeterY, 'amp', '0.00', 'mA', 'แอมมิเตอร์วัดกระแสโหลด (วงจรเปิด)')}
+            <circle cx="${divX}" cy="${midY}" r="5.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="${loadX}" cy="135" r="4.5" fill="#f43f5e"/>
+            <rect x="180" y="8" width="410" height="20" rx="4" fill="rgba(239,68,68,0.15)" stroke="rgba(239,68,68,0.3)" stroke-width="1"/>
+            <text x="385" y="22" fill="#fca5a5" font-size="10" font-weight="700" text-anchor="middle">⚠️ ยังไม่ต่อโหลด RL (Open Circuit) กระแสโหลดจึงเป็น 0 mA (เปิดสวิตช์ RL เพื่อต่อวงจร)</text>
+          `;
+        }
       } else if (dMeterMode === 'watt') {
         const pLoad = hasLoad ? ((vout * vout) / rl * 1000).toFixed(2) : '0.00';
+        const wMeterX = 370;
+        const wMeterY = 72;
+        topBranchToLoad = `
+          <line x1="${divX}" y1="${midY}" x2="${loadX}" y2="${midY}" stroke="#10b981" stroke-width="3"/>
+        `;
         meterDisplay = `
-          ${drawMeterDMM(550, 135, 'watt', pLoad, 'mW', 'วัตต์มิเตอร์วัดเพาเวอร์โหลด')}
+          ${drawMeterDMM(wMeterX, wMeterY, 'watt', pLoad, 'mW', 'วัตต์มิเตอร์วัดกำลังไฟฟ้าโหลด')}
+          <!-- Voltage Sensing Leads -->
+          <path d="M ${wMeterX - 30} ${wMeterY + 26} L ${divX} ${midY}" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="3"/>
+          <path d="M ${wMeterX + 30} ${wMeterY + 26} L ${loadX} ${midY}" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="3"/>
+          <circle cx="${divX}" cy="${midY}" r="4.5" fill="#f59e0b"/>
+          <circle cx="${loadX}" cy="${midY}" r="4.5" fill="#f59e0b"/>
+          <rect x="225" y="8" width="310" height="20" rx="4" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+          <text x="380" y="22" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">🟡 วัดกำลังไฟฟ้าที่โหลด P_L = Vout × I_L = Vout² / RL</text>
         `;
       }
 
       svg.innerHTML = `
         <!-- Main Rails -->
-        <line x1="80" y1="40" x2="300" y2="40" stroke="#64748b" stroke-width="4"/>
-        <line x1="80" y1="230" x2="480" y2="230" stroke="#64748b" stroke-width="4"/>
+        <line x1="${srcX}" y1="${topY}" x2="${divX}" y2="${topY}" stroke="#64748b" stroke-width="3.5"/>
+        <line x1="${srcX}" y1="${botY}" x2="${hasLoad ? loadX + 20 : divX + 120}" y2="${botY}" stroke="#64748b" stroke-width="3.5"/>
 
-        <!-- Source -->
-        <line x1="80" y1="40" x2="80" y2="230" stroke="#64748b" stroke-width="4"/>
-        <circle cx="80" cy="135" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-        <text x="80" y="130" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">+</text>
-        <text x="80" y="146" fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">−</text>
-        <text x="45" y="140" fill="#38bdf8" font-size="11" font-weight="700">Vin ${vin}V</text>
+        <!-- Source Vin -->
+        <line x1="${srcX}" y1="${topY}" x2="${srcX}" y2="${botY}" stroke="#64748b" stroke-width="3.5"/>
+        <circle cx="${srcX}" cy="${midY}" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+        <text x="${srcX}" y="${midY - 5}" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">+</text>
+        <text x="${srcX}" y="${midY + 11}" fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">−</text>
+        <text x="${srcX - 35}" y="${midY + 4}" fill="#38bdf8" font-size="11.5" font-weight="700" text-anchor="end">Vin ${vin}V</text>
 
-        <!-- Divider Branch (R1, R2) -->
-        <line x1="300" y1="40" x2="300" y2="230" stroke="#64748b" stroke-width="4"/>
-        
-        <!-- R1 (Top) -->
-        <rect x="288" y="60" width="24" height="50" rx="4" fill="#8fa9c4" stroke="#ffffff" stroke-width="1.5"/>
-        <text x="275" y="90" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="end">R1: ${formatOhms(r1)}</text>
+        <!-- Divider Branch (R1, R2) at x = divX -->
+        <line x1="${divX}" y1="${topY}" x2="${divX}" y2="58" stroke="#64748b" stroke-width="3.5"/>
+        <rect x="${divX - 12}" y="58" width="24" height="48" rx="4" fill="#8fa9c4" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="${divX - 18}" y="86" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="end">R1: ${formatOhms(r1)}</text>
 
-        <!-- Center Node (Vout) -->
-        <circle cx="300" cy="135" r="6" fill="#10b981"/>
-        ${dMeterMode === 'amp' && hasLoad ? `
-          <line x1="410" y1="135" x2="480" y2="135" stroke="#10b981" stroke-width="3" stroke-dasharray="4"/>
-        ` : `
-          <line x1="300" y1="135" x2="480" y2="135" stroke="#10b981" stroke-width="3" stroke-dasharray="4"/>
-        `}
+        <!-- Node Vout -->
+        <line x1="${divX}" y1="106" x2="${divX}" y2="${midY}" stroke="#64748b" stroke-width="3.5"/>
+        <circle cx="${divX}" cy="${midY}" r="6" fill="#10b981"/>
+        <text x="${divX - 16}" y="${midY + 4}" fill="#10b981" font-size="11.5" font-weight="800" text-anchor="end">Vout</text>
+        <line x1="${divX}" y1="${midY}" x2="${divX}" y2="154" stroke="#64748b" stroke-width="3.5"/>
 
-        <!-- R2 (Bottom) -->
-        <rect x="288" y="155" width="24" height="50" rx="4" fill="#8fa9c4" stroke="#ffffff" stroke-width="1.5"/>
-        <text x="275" y="185" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="end">R2: ${formatOhms(r2)}</text>
+        <rect x="${divX - 12}" y="154" width="24" height="48" rx="4" fill="#8fa9c4" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="${divX - 18}" y="182" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="end">R2: ${formatOhms(r2)}</text>
+        <line x1="${divX}" y1="202" x2="${divX}" y2="${botY}" stroke="#64748b" stroke-width="3.5"/>
+        <circle cx="${divX}" cy="${botY}" r="4.5" fill="#64748b"/>
 
-        <!-- Load Resistor Branch (RL) -->
-        ${hasLoad ? `
-          <line x1="410" y1="135" x2="410" y2="230" stroke="#64748b" stroke-width="4"/>
-          <rect x="398" y="160" width="24" height="50" rx="4" fill="#8fa9c4" stroke="#f59e0b" stroke-width="1.5"/>
-          <text x="430" y="190" fill="#f59e0b" font-size="11" font-weight="700">RL: ${formatOhms(rl)}</text>
-        ` : ''}
+        <!-- Top Branch & Leads to Load -->
+        ${topBranchToLoad}
 
-        <!-- Meter Display and Probes -->
+        <!-- Load Branch (RL) -->
+        ${loadBranch}
+
+        <!-- Meter Overlay & Readings -->
         ${meterDisplay}
       `;
     }
 
     function drawPotentiometerSVG(vin, potTotal, potWiper, vout, dMeterMode) {
       const svg = document.getElementById('divider-live-svg');
+      if (!svg) return;
       const wiperY = 180 - (potWiper / 100) * 100;
+      let meterHtml = '';
+
+      if (dMeterMode === 'amp') {
+        const iPot = ((vin / potTotal) * 1000).toFixed(2);
+        meterHtml = `
+          ${drawMeterDMM(530, 125, 'amp', iPot, 'mA', 'แอมมิเตอร์วัดกระแสรวมโพเทนชิโอมิเตอร์')}
+          <path d="M 500 151 C 450 151, 350 40, 280 40" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <path d="M 560 151 C 560 180, 520 210, 480 210" stroke="#64748b" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <circle cx="280" cy="40" r="4.5" fill="#ef4444"/>
+          <circle cx="480" cy="210" r="4.5" fill="#64748b"/>
+        `;
+      } else {
+        meterHtml = `
+          ${drawMeterDMM(530, 125, 'volt', vout.toFixed(2), 'V', 'โวลต์มิเตอร์วัดขา Wiper (เทียบกราวด์)')}
+          <path d="M 500 151 C 460 151, 400 ${wiperY}, 330 ${wiperY}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <path d="M 560 151 C 560 180, 520 210, 480 210" stroke="#64748b" stroke-width="2.5" fill="none" stroke-dasharray="4"/>
+          <circle cx="330" cy="${wiperY}" r="4.5" fill="#ef4444"/>
+          <circle cx="480" cy="210" r="4.5" fill="#64748b"/>
+        `;
+      }
+
       svg.innerHTML = `
-        <line x1="100" y1="40" x2="280" y2="40" stroke="#64748b" stroke-width="4"/>
-        <line x1="100" y1="210" x2="480" y2="210" stroke="#64748b" stroke-width="4"/>
-        <line x1="100" y1="40" x2="100" y2="210" stroke="#64748b" stroke-width="4"/>
+        <line x1="100" y1="40" x2="280" y2="40" stroke="#64748b" stroke-width="3.5"/>
+        <line x1="100" y1="210" x2="480" y2="210" stroke="#64748b" stroke-width="3.5"/>
+        <line x1="100" y1="40" x2="100" y2="210" stroke="#64748b" stroke-width="3.5"/>
 
         <circle cx="100" cy="125" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-        <text x="100" y="130" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">Vin ${vin}V</text>
+        <text x="100" y="130" fill="#38bdf8" font-size="11.5" font-weight="700" text-anchor="middle">Vin ${vin}V</text>
 
         <!-- Potentiometer Resistor Element -->
-        <line x1="280" y1="40" x2="280" y2="70" stroke="#64748b" stroke-width="4"/>
+        <line x1="280" y1="40" x2="280" y2="70" stroke="#64748b" stroke-width="3.5"/>
         <rect x="268" y="70" width="24" height="110" rx="4" fill="#8fa9c4" stroke="#ffffff" stroke-width="2"/>
-        <line x1="280" y1="180" x2="280" y2="210" stroke="#64748b" stroke-width="4"/>
-        <text x="245" y="130" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="end">Pot: ${formatOhms(potTotal)}</text>
+        <line x1="280" y1="180" x2="280" y2="210" stroke="#64748b" stroke-width="3.5"/>
+        <text x="245" y="130" fill="#f8fafc" font-size="11.5" font-weight="700" text-anchor="end">Pot: ${formatOhms(potTotal)}</text>
 
         <!-- Wiper (Arrow Contact) -->
         <path d="M 330 ${wiperY} L 292 ${wiperY} M 292 ${wiperY} L 302 ${wiperY-6} M 292 ${wiperY} L 302 ${wiperY+6}" stroke="#38bdf8" stroke-width="4" fill="none"/>
-        <line x1="330" y1="${wiperY}" x2="480" y2="${wiperY}" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4"/>
+        <line x1="330" y1="${wiperY}" x2="420" y2="${wiperY}" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4"/>
 
         <!-- Meter Chassis Overlay -->
-        ${drawMeterDMM(550, 135, 'volt', vout.toFixed(2), 'V', 'โวลต์มิเตอร์วัดขา Wiper')}
-        <path d="M 480 135 L 330 ${wiperY}" stroke="#ef4444" stroke-width="2" fill="none" stroke-dasharray="3"/>
-        <path d="M 520 176 L 480 210" stroke="#64748b" stroke-width="2" fill="none" stroke-dasharray="3"/>
+        ${meterHtml}
       `;
     }
 
@@ -3525,6 +3662,7 @@
     function submitQuiz() {
       state.quiz.submitted = true;
       let score = 0;
+      const wrongQuestions = [];
 
       QUIZ_QUESTIONS.forEach((q, qIndex) => {
         const userChoice = state.quiz.answers[qIndex];
@@ -3532,32 +3670,68 @@
 
         q.options.forEach((_, idx) => {
           const btn = document.getElementById(`opt-${qIndex}-${idx}`);
-          if (idx === q.correct) {
-            btn.classList.add('correct');
-          } else if (idx === userChoice && userChoice !== q.correct) {
-            btn.classList.add('wrong');
+          if (btn) {
+            btn.classList.remove('correct', 'wrong');
+            if (idx === userChoice) {
+              if (userChoice === q.correct) {
+                btn.classList.add('correct');
+              } else {
+                btn.classList.add('wrong');
+              }
+            }
           }
         });
 
-        if (userChoice === q.correct) score++;
-        explainBox.style.display = 'block';
-        explainBox.innerHTML = `<strong>เฉลย:</strong> ${q.explain}`;
+        if (userChoice === q.correct) {
+          score++;
+          if (explainBox) {
+            explainBox.style.display = 'block';
+            explainBox.style.borderLeftColor = '#22c55e';
+            explainBox.style.color = '#86efac';
+            explainBox.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+          }
+        } else {
+          wrongQuestions.push(qIndex + 1);
+          if (explainBox) {
+            explainBox.style.display = 'block';
+            explainBox.style.borderLeftColor = '#ef4444';
+            explainBox.style.color = '#fca5a5';
+            explainBox.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองทบทวนเนื้อหาและคิดใหม่อีกครั้ง)';
+          }
+        }
       });
 
       state.quiz.score = score;
-      document.getElementById('quiz-score-badge').className = 'status-badge connected';
-      document.getElementById('quiz-score-badge').textContent = `คะแนนที่ได้: ${score} / ${QUIZ_QUESTIONS.length}`;
+      const scoreBadge = document.getElementById('quiz-score-badge');
+      if (scoreBadge) {
+        scoreBadge.className = 'status-badge connected';
+        scoreBadge.textContent = `คะแนนที่ได้: ${score} / ${QUIZ_QUESTIONS.length}`;
+      }
 
-      playSound('success');
-      logHistory('แบบทดสอบความรู้เรื่องตัวต้านทานและวงจร', `${score} / ${QUIZ_QUESTIONS.length} คะแนน (${Math.round(score/QUIZ_QUESTIONS.length*100)}%)`);
+      if (typeof playSound === 'function') playSound(score >= Math.ceil(QUIZ_QUESTIONS.length * 0.7) ? 'success' : 'buzzer');
+      if (typeof logHistory === 'function') logHistory('แบบทดสอบความรู้', `${score} / ${QUIZ_QUESTIONS.length} คะแนน (${Math.round(score/QUIZ_QUESTIONS.length*100)}%)`);
+
+      const total = QUIZ_QUESTIONS.length;
+      const percent = Math.round((score / total) * 100);
+      let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+      if (wrongQuestions.length === 0) {
+        msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
+      } else {
+        msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการวิเคราะห์ด้วยตนเอง)`;
+      }
+      alert(msg);
     }
+
 
     function resetQuiz() {
       state.quiz.submitted = false;
       state.quiz.score = 0;
       state.quiz.answers = {};
-      document.getElementById('quiz-score-badge').className = 'status-badge';
-      document.getElementById('quiz-score-badge').textContent = `คะแนน: 0 / ${QUIZ_QUESTIONS.length}`;
+      const badge = document.getElementById('quiz-score-badge');
+      if (badge) {
+        badge.className = 'status-badge';
+        badge.textContent = `คะแนน: 0 / ${QUIZ_QUESTIONS.length}`;
+      }
       renderQuiz();
       playSound('click');
     }
@@ -3582,6 +3756,45 @@
       } else {
         gasBadge.className = 'status-badge';
         statusText.innerHTML = 'โหมดจำลองในเครื่อง (Local Mode)';
+      }
+    }
+
+    async function testGasConnection() {
+      const gasInput = document.getElementById('gas-url');
+      const gasUrl = gasInput ? gasInput.value.trim() : '';
+      if (!gasUrl) {
+        alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+        return;
+      }
+      if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+        alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+        return;
+      }
+      const btn = document.getElementById('btn-test-gas');
+      const origText = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+      }
+      try {
+        await fetch(gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'testConnection',
+            activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+            timestamp: new Date().toLocaleString('th-TH')
+          })
+        });
+        alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+      } catch (err) {
+        alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
       }
     }
 
@@ -3615,17 +3828,20 @@
     }
 
     function logHistory(activity, result, isAuto = false) {
+      const idInput = document.getElementById('input-student-id');
       const nameInput = document.getElementById('student-name-input');
       const classInput = document.getElementById('student-class-input');
       const noteInput = document.getElementById('lab-note-input');
       const gasUrlInput = document.getElementById('gas-url');
 
+      const studentId = idInput ? idInput.value.trim() : '';
       const studentName = nameInput ? nameInput.value.trim() || 'นักศึกษาทดลอง' : 'นักศึกษาทดลอง';
       const studentClass = classInput ? classInput.value.trim() : '';
       const labNote = noteInput ? noteInput.value.trim() : '';
       const gasUrl = gasUrlInput ? gasUrlInput.value.trim() : '';
 
       try {
+        if (studentId) localStorage.setItem('resistor_student_id', studentId);
         localStorage.setItem('resistor_student_name', studentName);
         if (studentClass) localStorage.setItem('resistor_student_class', studentClass);
         if (gasUrl) localStorage.setItem('resistor_gas_url', gasUrl);
@@ -3634,11 +3850,12 @@
       const now = new Date();
       const timeStr = now.toLocaleDateString('th-TH') + ' ' + now.toLocaleTimeString('th-TH');
 
+      const displayStudent = studentId ? `${studentId} - ${studentName}` : studentName;
       const entry = {
         timestamp: timeStr,
         activity: activity,
         result: result,
-        student: studentClass ? `${studentName} (${studentClass})` : studentName,
+        student: studentClass ? `${displayStudent} (${studentClass})` : displayStudent,
         note: labNote
       };
 
@@ -3651,8 +3868,12 @@
       renderHistoryTable();
 
       const payload = {
+        action: 'logActivity',
         timestamp: timeStr,
-        student: studentName,
+        studentId: studentId,
+        studentName: studentName,
+        student: displayStudent,
+        studentClass: studentClass,
         class: studentClass,
         activity: activity,
         result: result,
@@ -3674,14 +3895,20 @@
       } else if (activeTab === 'tab-circuits') {
         const modeMap = { 'series': 'วงจรอนุกรม', 'parallel': 'วงจรขนาน', 'mixed': 'วงจรผสม' };
         const meterMap = { 'normal': 'ผังวงจรปกติ', 'volt': 'วัดแรงดัน (V)', 'amp': 'วัดกระแส (A)', 'watt': 'วัดเพาเวอร์ (W)', 'ohm': 'วัดความต้านทาน (Ω)' };
+        const rTotalEl = document.getElementById('c-rtotal-val');
+        const iTotalEl = document.getElementById('c-itotal-val');
         activity = `การทดลอง${modeMap[state.circuit.mode]} - ${meterMap[state.circuit.meterMode]}`;
-        result = `Vs: ${state.circuit.vs}V, R_total: ${document.getElementById('c-rtotal-val').textContent}, I_total: ${document.getElementById('c-itotal-val').textContent}`;
+        result = `Vs: ${state.circuit.vs}V, R_total: ${rTotalEl ? rTotalEl.textContent : '-'}, I_total: ${iTotalEl ? iTotalEl.textContent : '-'}`;
       } else if (activeTab === 'tab-divider') {
+        const voutEl = document.getElementById('div-vout-val');
+        const ratioEl = document.getElementById('div-ratio-val');
         activity = (state.divider.mode === 'divider') ? 'วงจรแบ่งแรงดัน (Voltage Divider)' : 'ตัวต้านทานปรับค่าได้ (Potentiometer)';
-        result = `Vout: ${document.getElementById('div-vout-val').textContent} (${document.getElementById('div-ratio-val').textContent})`;
+        result = `Vout: ${voutEl ? voutEl.textContent : '-'} (${ratioEl ? ratioEl.textContent : '-'})`;
       } else if (activeTab === 'tab-power-dmm') {
+        const powerEl = document.getElementById('actual-power-val');
+        const ratingEl = document.getElementById('power-resistor-rating');
         activity = `การทดสอบพิกัดกำลังวัตต์และความร้อน`;
-        result = `P: ${document.getElementById('actual-power-val').textContent} / พิกัด ${document.getElementById('power-resistor-rating').value}W`;
+        result = `P: ${powerEl ? powerEl.textContent : '-'} / พิกัด ${ratingEl ? ratingEl.value : '-'}W`;
       } else {
         activity = `แบบทดสอบความรู้เรื่องตัวต้านทานและวงจร`;
         result = `${state.quiz.score} / ${QUIZ_QUESTIONS.length} คะแนน (${Math.round(state.quiz.score/QUIZ_QUESTIONS.length*100)}%)`;
@@ -3692,10 +3919,10 @@
 
       const gasUrl = document.getElementById('gas-url') ? document.getElementById('gas-url').value.trim() : '';
       let syncMsg = gasUrl 
-        ? '\\n\\n☁️ ส่งข้อมูลไปยัง Google Apps Script Web App เรียบร้อยแล้ว!' 
-        : '\\n\\n💡 บันทึกในเบราว์เซอร์สำเร็จ (หากต้องการบันทึกลงชีต ให้กรอก Google Apps Script Web App URL)';
+        ? '\n\n☁️ ส่งข้อมูลไปยัง Google Apps Script Web App เรียบร้อยแล้ว!' 
+        : '\n\n💡 บันทึกในเบราว์เซอร์สำเร็จ (หากต้องการบันทึกลงชีต ให้กรอก Google Apps Script Web App URL)';
       
-      alert(`✅ บันทึกผลสำเร็จ!\\n\\n📋 กิจกรรม: ${activity}\\n📊 ผลลัพธ์: ${result}${syncMsg}`);
+      alert(`✅ บันทึกผลสำเร็จ!\n\n📋 กิจกรรม: ${activity}\n📊 ผลลัพธ์: ${result}${syncMsg}`);
     }
 
     function renderHistoryTable() {
@@ -3724,11 +3951,11 @@
         alert('ยังไม่มีข้อมูลสำหรับส่งออก');
         return;
       }
-      let csv = 'Timestamp,Activity,Result,Student,Note\\n';
+      let csv = 'Timestamp,Activity,Result,Student,Note\n';
       state.history.forEach(h => {
-        csv += `"${h.timestamp}","${h.activity}","${h.result}","${h.student}","${h.note || ''}"\\n`;
+        csv += `"${h.timestamp}","${h.activity}","${h.result}","${h.student}","${h.note || ''}"\n`;
       });
-      const blob = new Blob(['\\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3741,9 +3968,8 @@
     }
 
     /* ================================================================= */
-    /* 9. APP INITIALIZATION                                             */
+    /* 9. APP INITIALIZATION & UTILITIES                                 */
     /* ================================================================= */
-    
     function copyCodeGsContent(folderName) {
       fetch('./Code.gs')
         .then(res => {
@@ -3788,11 +4014,15 @@
           localStorage.setItem('gas_url', cleanGas);
         }
 
+        const savedId = localStorage.getItem('resistor_student_id');
         const savedName = localStorage.getItem('resistor_student_name');
         const savedClass = localStorage.getItem('resistor_student_class');
         const savedUrl = localStorage.getItem('resistor_gas_url') || localStorage.getItem('gas_url');
         const savedHist = localStorage.getItem('resistor_history');
 
+        if (savedId && document.getElementById('input-student-id')) {
+          document.getElementById('input-student-id').value = savedId;
+        }
         if (savedName && document.getElementById('student-name-input')) {
           document.getElementById('student-name-input').value = savedName;
         }
@@ -3833,6 +4063,7 @@
         logHistory('เปิดใช้งานแอปการเรียนรู้ตัวต้านทาน', 'พร้อมสำหรับการทดลอง', true);
       }
     });
-  </script>
+
+</script>
 </body>
 </html>

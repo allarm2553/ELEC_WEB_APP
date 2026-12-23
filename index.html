@@ -857,6 +857,7 @@
       <a href="opamp/"><i class="fa-solid fa-shapes"></i> Op-Amp</a>
       <a href="power_amp/"><i class="fa-solid fa-bolt-lightning"></i> Power Amp</a>
       <a href="passive_filter/"><i class="fa-solid fa-filter"></i> Filters</a>
+      <a href="active_filter/"><i class="fa-solid fa-sliders"></i> Active Filters</a>
     </div>
     <p>สื่อการสอนและห้องปฏิบัติการวิศวกรรมอิเล็กทรอนิกส์เสมือนจริง (Interactive Web-Based Electronics Engineering Labs)</p>
     <p style="margin-top:0.35rem;font-size:0.78rem;color:var(--text-dim);">Vanilla JavaScript (ES6+) • HTML5 Canvas Vector Simulator • Web Audio API • Google Apps Script Integration</p>
@@ -886,7 +887,7 @@
         category: 'instruments',
         categoryLabel: 'เครื่องมือ & RLC',
         path: 'multimeter_app/',
-        directFile: 'multimeter_app/multimeter.html',
+        directFile: 'multimeter_app/index.html',
         port: '3002',
         icon: 'fa-solid fa-gauge-high',
         gradient: 'linear-gradient(135deg, #f59e0b, #d97706)',
@@ -900,7 +901,7 @@
         category: 'instruments',
         categoryLabel: 'เครื่องมือ & RLC',
         path: 'osc_apps/',
-        directFile: 'osc_apps/oscilloscope.html',
+        directFile: 'osc_apps/index.html',
         port: '3000',
         icon: 'fa-solid fa-chart-line',
         gradient: 'linear-gradient(135deg, #06b6d4, #0284c7)',
@@ -1046,6 +1047,20 @@
         gradient: 'linear-gradient(135deg, #06b6d4, #8b5cf6)',
         desc: 'กายวิภาคของสัญญาณ (Sine, Square, Triangle, Sawtooth, DC, Half/Full Wave), พารามิเตอร์ Vp, Vp-p, Vrms, Vavg, T, f, ω, λ, เฟเซอร์และการหมุนเวกเตอร์, การสังเคราะห์อนุกรมฟูเรียร์ N=1-25 และทดสอบฟังเสียงจริงผ่าน Web Audio API',
         features: ['Waveform Anatomy (Vp/Vrms/Vavg)', 'Live Math Solver & True-RMS', 'Phasor & Unit Circle Projection', 'Fourier Harmonics (N=1..25)', 'Web Audio Synth & Quiz']
+      },
+      {
+        id: 'active_filter',
+        title: 'แอปการเรียนรู้วงจรกรองความถี่แบบแอคทีฟ (Active Filters with Op-Amp 741)',
+        enTitle: 'Active Filter Circuits Interactive Learning Lab',
+        category: 'opamp',
+        categoryLabel: 'วงจรกรองความถี่ & ไอซี',
+        path: 'active_filter/',
+        directFile: 'active_filter/index.html',
+        port: '3013',
+        icon: 'fa-solid fa-sliders',
+        gradient: 'linear-gradient(135deg, #06b6d4, #a855f7)',
+        desc: 'วงจรกรองแอคทีฟ 1st/2nd Order LPF, HPF, Sallen-Key Butterworth (-40dB/dec), MFB Band-Pass, Twin-T Notch 50Hz, ข้อจำกัด 741 (GBW 1MHz & Slew Rate), กราฟโบเด, ออสซิลโลสโคป, กวาดเสียงจริง, และเครื่องมือคำนวณอุปกรณ์มาตรฐาน E12/E24',
+        features: ['1st & 2nd Order Active Filters', 'Sallen-Key & MFB Topologies', 'Op-Amp 741 Realistic Limits (GBW/SR)', 'Live Step-by-Step Math Solver', 'Web Audio Sweep & E12 Synthesizer']
       }
     ];
 

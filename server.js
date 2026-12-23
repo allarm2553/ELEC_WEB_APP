@@ -20,6 +20,7 @@ const ROUTE_MAP = [
   { prefix: '/power_amp', dir: 'power_amp', defaultFile: 'index.html' },
   { prefix: '/passive_filter', dir: 'passive_filter', defaultFile: 'index.html' },
   { prefix: '/signal_analysis', dir: 'signal_analysis', defaultFile: 'index.html' },
+  { prefix: '/active_filter', dir: 'active_filter', defaultFile: 'index.html' },
 
   // Friendly aliases
   { prefix: '/resistor', dir: 'resistor-sheet-app', defaultFile: 'index.html' },
@@ -39,7 +40,10 @@ const ROUTE_MAP = [
   { prefix: '/signal', dir: 'signal_analysis', defaultFile: 'index.html' },
   { prefix: '/signals', dir: 'signal_analysis', defaultFile: 'index.html' },
   { prefix: '/signal-analysis', dir: 'signal_analysis', defaultFile: 'index.html' },
-  { prefix: '/waveform', dir: 'signal_analysis', defaultFile: 'index.html' }
+  { prefix: '/waveform', dir: 'signal_analysis', defaultFile: 'index.html' },
+  { prefix: '/active-filter', dir: 'active_filter', defaultFile: 'index.html' },
+  { prefix: '/active-filters', dir: 'active_filter', defaultFile: 'index.html' },
+  { prefix: '/activefilter', dir: 'active_filter', defaultFile: 'index.html' }
 ];
 
 const MIME_TYPES = {
@@ -169,6 +173,7 @@ function startServer(port) {
     console.log(`  11. Power Amplifiers (Classes A-D) -> http://localhost:${port}/power_amp/`);
     console.log(`  12. Passive Filters (RC/RL/RLC)   -> http://localhost:${port}/passive_filter/`);
     console.log(`  13. Signal Analysis & Waveforms   -> http://localhost:${port}/signal_analysis/`);
+    console.log(`  14. Active Filters (Op-Amp 741)   -> http://localhost:${port}/active_filter/`);
     console.log('================================================================\n');
   });
 

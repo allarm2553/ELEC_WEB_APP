@@ -1069,13 +1069,19 @@
     </div>
     <div class="glass-card">
       <div class="card-title"><div class="card-title-text"><i class="fa-solid fa-clock-rotate-left"></i><span>ข้อมูลผู้เรียนและประวัติการทำแบบทดสอบ</span></div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.1rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
+        <div>
+          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">รหัสประจำตัวนักเรียน:</label>
+          <input type="text" id="input-student-id" placeholder="เช่น 66301040001">
+        </div>
         <div>
           <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
           <input type="text" id="student-name" placeholder="เช่น นายสมชาย สายฟ้า">
         </div>
+        </div></div>
+      <div style="margin-bottom:0.85rem;">
         <div>
-          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ระดับชั้น / แผนก:</label>
+          <label style="font-size:0.82rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ระดับชั้น / แผนก (ห้อง):</label>
           <input type="text" id="student-class" placeholder="เช่น ปวช.2 ช่างอิเล็กทรอนิกส์">
         </div>
       </div>
@@ -1134,13 +1140,13 @@ const state = {
 };
 
 const BJT_MODELS = {
-  '2N2222': { type:'NPN', beta:200, vce_sat:0.2, vbe:0.68, ic_max:0.6, vce_max:40 },
-  'BC547':  { type:'NPN', beta:220, vce_sat:0.2, vbe:0.65, ic_max:0.1, vce_max:45 },
-  '2N3904': { type:'NPN', beta:100, vce_sat:0.2, vbe:0.65, ic_max:0.2, vce_max:40 },
-  'TIP31':  { type:'NPN', beta:50,  vce_sat:0.3, vbe:0.70, ic_max:3.0, vce_max:100},
-  '2N2907': { type:'PNP', beta:200, vce_sat:0.2, vbe:0.68, ic_max:0.6, vce_max:40 },
-  'BC557':  { type:'PNP', beta:200, vce_sat:0.2, vbe:0.65, ic_max:0.1, vce_max:45 },
-  'TIP32':  { type:'PNP', beta:50,  vce_sat:0.3, vbe:0.70, ic_max:3.0, vce_max:100}
+  '2N2222': { name:'2N2222', type:'NPN', beta:200, vce_sat:0.2, vbe:0.68, ic_max:0.6, vce_max:40, pd_max_mW:500 },
+  'BC547':  { name:'BC547',  type:'NPN', beta:220, vce_sat:0.2, vbe:0.65, ic_max:0.1, vce_max:45, pd_max_mW:500 },
+  '2N3904': { name:'2N3904', type:'NPN', beta:100, vce_sat:0.2, vbe:0.65, ic_max:0.2, vce_max:40, pd_max_mW:625 },
+  'TIP31':  { name:'TIP31C', type:'NPN', beta:50,  vce_sat:0.3, vbe:0.70, ic_max:3.0, vce_max:100, pd_max_mW:40000 },
+  '2N2907': { name:'2N2907', type:'PNP', beta:200, vce_sat:0.2, vbe:0.68, ic_max:0.6, vce_max:40, pd_max_mW:600 },
+  'BC557':  { name:'BC557',  type:'PNP', beta:200, vce_sat:0.2, vbe:0.65, ic_max:0.1, vce_max:45, pd_max_mW:500 },
+  'TIP32':  { name:'TIP32C', type:'PNP', beta:50,  vce_sat:0.3, vbe:0.70, ic_max:3.0, vce_max:100, pd_max_mW:40000 }
 };
 
 /* ================================================================= */
@@ -1572,6 +1578,42 @@ function drawPhysicsCanvas(t) {
 const curvCanvas=document.getElementById('canvas-curves');
 const curvCtx=curvCanvas.getContext('2d');
 
+function calcBjtIc(vce, ib_uA, beta, v_knee, ic_max_limit) {
+  if (ib_uA <= 0 || vce <= 0) return 0;
+  const ic_active = (ib_uA * beta) / 1000; // in mA
+  // Physical smooth knee transition from saturation to active region:
+  // Math.tanh(vce / v_knee) gives a soft, continuously rounded knee without any sharp corners
+  // (1 + 0.006 * vce) models the Early voltage effect (slight linear upward slope in active region)
+  const ic = ic_active * Math.tanh(vce / v_knee) * (1 + 0.006 * vce);
+  return Math.min(ic, ic_max_limit);
+}
+
+function findBjtQPoint(vcc, rc_k, ib_uA, beta, v_knee, vce_sat) {
+  if (ib_uA <= 0) {
+    return { vce: vcc, ic: 0, isCutoff: true, isSat: false };
+  }
+  const ic_sat = vcc / rc_k; // in mA
+  const ic_active = (ib_uA * beta) / 1000; // in mA
+
+  // Solve exact intersection of DC Load Line: I_C = (V_CC - V_CE) / R_C
+  // and BJT Characteristic Curve: I_C = I_C(active) * tanh(V_CE / v_knee) * (1 + 0.006 * V_CE)
+  let low = 0, high = vcc, vMid = vcc / 2;
+  for (let it = 0; it < 20; it++) {
+    vMid = (low + high) / 2;
+    const ic_bjt = ic_active * Math.tanh(vMid / v_knee) * (1 + 0.006 * vMid);
+    const ic_load = (vcc - vMid) / rc_k;
+    if (ic_bjt < ic_load) {
+      low = vMid;
+    } else {
+      high = vMid;
+    }
+  }
+  const vce_q = vMid;
+  const ic_q = Math.max(0, (vcc - vce_q) / rc_k);
+  const isSat = (vce_q <= (vce_sat || 0.2) + 0.15) || (ic_active >= ic_sat * 0.95);
+  return { vce: vce_q, ic: ic_q, isCutoff: false, isSat: isSat };
+}
+
 function onCurvesChange() {
   state.curves.model  = document.getElementById('select-curves-model').value;
   state.curves.vcc    = parseFloat(document.getElementById('slider-vcc-curves').value);
@@ -1590,10 +1632,14 @@ function onCurvesChange() {
   const beta = m.beta;
   const ic_sat = vcc / rc_k; // in mA
   const ic_calc = ib_mA * beta;
-  const isSat = ic_calc >= ic_sat;
-  const isCutoff = ib_uA === 0;
-  const ic_q = isCutoff ? 0 : Math.min(ic_sat * 0.98, ic_calc);
-  const vce_q = isCutoff ? vcc : Math.max(m.vce_sat, vcc - ic_q * rc_k);
+  const v_knee = (m.vce_sat || 0.2) * 0.75;
+
+  const qRes = findBjtQPoint(vcc, rc_k, ib_uA, beta, v_knee, m.vce_sat);
+  const ic_q = qRes.ic;
+  const vce_q = qRes.vce;
+  const isSat = qRes.isSat;
+  const isCutoff = qRes.isCutoff;
+
   const ie_q = ic_q + ib_mA;
   const pd_mW = ic_q * vce_q;
   const alpha = beta / (beta + 1);
@@ -1608,7 +1654,7 @@ function onCurvesChange() {
   document.getElementById('crv-ie-val').innerHTML  = `${ie_q.toFixed(2)} <span class="readout-unit">mA</span>`;
   document.getElementById('crv-pd-val').innerHTML  = `${pd_mW.toFixed(1)} <span class="readout-unit">mW / max ${m.pd_max_mW}mW</span>`;
 
-  document.getElementById('curves-status-badge').innerHTML = `<i class="fa-solid fa-crosshairs"></i> Q(${vce_q.toFixed(1)}V, ${ic_q.toFixed(1)}mA)`;
+  document.getElementById('curves-status-badge').innerHTML = `<i class="fa-solid fa-crosshairs"></i> Q(${vce_q.toFixed(2)}V, ${ic_q.toFixed(2)}mA)`;
 
   const region = isCutoff ? 'cutoff' : (isSat || vce_q <= m.vce_sat + 0.1 ? 'saturation' : 'active');
   const rb = document.getElementById('curves-region-badge');
@@ -1688,6 +1734,7 @@ function drawCharacteristicsCurves() {
   const beta=state.curves.beta, vcc=state.curves.vcc, rc=state.curves.rc_kohm, ib_q=state.curves.ib_uA;
   const mx=68,my=22,mxr=55,mby=44, pw=W-mx-mxr, ph=H-my-mby;
   const maxVce=vcc*1.15, ic_sat=vcc/rc, maxIc=Math.max(ic_sat*1.4,(200*beta)/1000+1);
+  const v_knee = (m.vce_sat || 0.2) * 0.75;
 
   // Grid
   curvCtx.strokeStyle='rgba(6,182,212,0.09)'; curvCtx.lineWidth=1;
@@ -1714,27 +1761,54 @@ function drawCharacteristicsCurves() {
     curvCtx.fillText(ic.toFixed(1),mx-5,my+ph-(ic/maxIc)*ph+3);
   }
 
-  // Family of I_B curves
+  // Family of I_B curves (Continuous rounded curves using hyperbolic tangent physics model)
   const ib_levels=[0,20,40,80,120,160,200];
   const cvColors=['#475569','#38bdf8','#34d399','#a3e635','#fbbf24','#f97316','#f43f5e'];
   ib_levels.forEach((ib,idx)=>{
-    const ic_max=(ib*beta)/1000;
-    curvCtx.strokeStyle=cvColors[idx]; curvCtx.lineWidth=idx===0?1.5:2;
-    curvCtx.setLineDash(idx===0?[4,3]:[]);
+    const isMatchingIb = Math.abs(ib - ib_q) < 0.5;
+    curvCtx.strokeStyle = isMatchingIb ? '#10b981' : cvColors[idx];
+    curvCtx.lineWidth = idx === 0 ? 1.5 : (isMatchingIb ? 2.8 : 2);
+    curvCtx.setLineDash(idx === 0 ? [4, 3] : []);
     curvCtx.beginPath(); let started=false;
-    for(let v=0;v<=maxVce;v+=maxVce/250){
-      let ic = v<0.2 ? ic_max*(v/0.2) : ic_max*(1+0.005*v);
-      ic=Math.min(ic,m.ic_max*1000);
+    for(let v=0; v<=maxVce; v+=maxVce/360){
+      let ic = calcBjtIc(v, ib, beta, v_knee, m.ic_max * 1000);
       const x=mx+(v/maxVce)*pw, y=my+ph-(ic/maxIc)*ph;
       if(!started){curvCtx.moveTo(x,y);started=true;} else curvCtx.lineTo(x,y);
     }
     curvCtx.stroke(); curvCtx.setLineDash([]);
-    if((ib*beta/1000)<=maxIc && ib>0){
-      const ly=my+ph-((ib*beta/1000)/maxIc)*ph;
-      curvCtx.fillStyle=cvColors[idx]; curvCtx.font='9px JetBrains Mono'; curvCtx.textAlign='left';
-      curvCtx.fillText(`${ib}μA`,mx+pw+3,ly+3);
+    if(ib > 0 && (ib * beta / 1000) <= maxIc * 1.05){
+      const ly = my + ph - (calcBjtIc(maxVce, ib, beta, v_knee, m.ic_max * 1000) / maxIc) * ph;
+      curvCtx.fillStyle = isMatchingIb ? '#10b981' : cvColors[idx];
+      curvCtx.font = (isMatchingIb ? 'bold ' : '') + '9px JetBrains Mono';
+      curvCtx.textAlign = 'left';
+      curvCtx.fillText(`${ib}μA${isMatchingIb ? ' (Q)' : ''}`, mx+pw+3, Math.max(my + 10, Math.min(my + ph - 4, ly + 3)));
     }
   });
+
+  // Highlight active operating Ib curve if not in the default levels
+  if (!ib_levels.includes(ib_q) && ib_q > 0) {
+    curvCtx.save();
+    curvCtx.strokeStyle = '#10b981';
+    curvCtx.lineWidth = 2.8;
+    curvCtx.shadowColor = 'rgba(16, 185, 129, 0.45)';
+    curvCtx.shadowBlur = 8;
+    curvCtx.beginPath();
+    let started = false;
+    for (let v = 0; v <= maxVce; v += maxVce / 360) {
+      let ic = calcBjtIc(v, ib_q, beta, v_knee, m.ic_max * 1000);
+      const x = mx + (v / maxVce) * pw, y = my + ph - (ic / maxIc) * ph;
+      if (!started) { curvCtx.moveTo(x, y); started = true; }
+      else { curvCtx.lineTo(x, y); }
+    }
+    curvCtx.stroke();
+    curvCtx.restore();
+
+    const ly = my + ph - (calcBjtIc(maxVce, ib_q, beta, v_knee, m.ic_max * 1000) / maxIc) * ph;
+    curvCtx.fillStyle = '#10b981';
+    curvCtx.font = 'bold 9px JetBrains Mono';
+    curvCtx.textAlign = 'left';
+    curvCtx.fillText(`${ib_q.toFixed(0)}μA (Q)`, mx + pw + 3, Math.max(my + 10, Math.min(my + ph - 4, ly + 3)));
+  }
 
   // DC Load Line
   const x_sat=mx, y_sat=my+ph-(ic_sat/maxIc)*ph;
@@ -1743,21 +1817,29 @@ function drawCharacteristicsCurves() {
   curvCtx.beginPath(); curvCtx.moveTo(x_sat,y_sat); curvCtx.lineTo(x_cut,y_cut); curvCtx.stroke();
   curvCtx.setLineDash([]);
   curvCtx.fillStyle='#06b6d4'; curvCtx.font='bold 9px JetBrains Mono'; curvCtx.textAlign='center';
-  curvCtx.fillText(`I_C(sat)=${ic_sat.toFixed(1)}mA`,x_sat+45,y_sat-7);
-  curvCtx.fillText(`V_CC=${vcc}V`,x_cut-8,y_cut-7);
+  curvCtx.fillText(`I_C(sat)=${ic_sat.toFixed(1)}mA`,x_sat+45,Math.max(my + 12, y_sat - 7));
+  curvCtx.fillText(`V_CC=${vcc.toFixed(1)}V`,x_cut-8,y_cut-7);
 
-  // Q-Point
-  const ic_q=Math.min(ic_sat*0.99,(ib_q*m.beta)/1000);
-  const vce_q=vcc-ic_q*rc;
-  const qx=mx+(vce_q/maxVce)*pw, qy=my+ph-(ic_q/maxIc)*ph;
+  // Q-Point (Exact intersection of DC Load Line and BJT curve)
+  const qPoint = findBjtQPoint(vcc, rc, ib_q, beta, v_knee, m.vce_sat);
+  const vce_q = qPoint.vce;
+  const ic_q = qPoint.ic;
+  const qx = mx + (vce_q / maxVce) * pw, qy = my + ph - (ic_q / maxIc) * ph;
+
   curvCtx.shadowColor='#10b981'; curvCtx.shadowBlur=16;
-  curvCtx.beginPath(); curvCtx.arc(qx,qy,8,0,Math.PI*2); curvCtx.fillStyle='#10b981'; curvCtx.fill();
+  curvCtx.beginPath(); curvCtx.arc(qx,qy,7,0,Math.PI*2); curvCtx.fillStyle='#10b981'; curvCtx.fill();
   curvCtx.shadowBlur=0; curvCtx.strokeStyle='#f1f5f9'; curvCtx.lineWidth=2; curvCtx.stroke();
-  curvCtx.strokeStyle='rgba(16,185,129,0.35)'; curvCtx.lineWidth=1; curvCtx.setLineDash([4,4]);
+
+  // Crosshair reference lines to axes
+  curvCtx.strokeStyle='rgba(16,185,129,0.4)'; curvCtx.lineWidth=1; curvCtx.setLineDash([4,4]);
   curvCtx.beginPath(); curvCtx.moveTo(mx,qy); curvCtx.lineTo(qx,qy); curvCtx.moveTo(qx,my+ph); curvCtx.lineTo(qx,qy); curvCtx.stroke();
   curvCtx.setLineDash([]);
+
+  // Label text with adaptive offset so it never overflows or collides
   curvCtx.fillStyle='#10b981'; curvCtx.font='bold 11px JetBrains Mono'; curvCtx.textAlign='left';
-  curvCtx.fillText(`Q(${vce_q.toFixed(1)}V, ${ic_q.toFixed(1)}mA)`,qx+12,qy-8);
+  const labelX = (qx > mx + pw - 90) ? qx - 110 : qx + 12;
+  const labelY = (qy < my + 20) ? qy + 18 : qy - 8;
+  curvCtx.fillText(`Q(${vce_q.toFixed(2)}V, ${ic_q.toFixed(2)}mA)`, labelX, labelY);
 }
 
 /* ================================================================= */
@@ -3071,26 +3153,59 @@ function selectAnswer(qi,oi){
   document.getElementById(`quiz-opt-${qi}-${oi}`).style.background='rgba(6,182,212,0.15)';
   playSound('click');
 }
-function submitQuiz(){
-  if(state.quiz.submitted) return;
-  state.quiz.submitted=true; let score=0;
-  quizQuestions.forEach((q,qi)=>{
-    const sel=state.quiz.answers[qi];
-    q.opts.forEach((_,i)=>{
-      const el=document.getElementById(`quiz-opt-${qi}-${i}`); el.classList.remove('correct','wrong'); el.style.borderColor=''; el.style.background='';
-      if(i===q.ans) el.classList.add('correct'); else if(i===sel&&i!==q.ans) el.classList.add('wrong');
+function submitQuiz() {
+  state.quiz.submitted = true;
+  let score = 0;
+  const wrongQuestions = [];
+
+  quizQuestions.forEach((q, qi) => {
+    const sel = state.quiz.answers[qi];
+    const expBox = document.getElementById(`quiz-exp-${qi}`);
+    q.opts.forEach((_, i) => {
+      const el = document.getElementById(`quiz-opt-${qi}-${i}`);
+      if (el) {
+        el.classList.remove('correct', 'wrong');
+        el.style.borderColor = '';
+        el.style.background = '';
+        if (i === sel) {
+          if (sel === q.ans) el.classList.add('correct');
+          else el.classList.add('wrong');
+        }
+      }
     });
-    document.getElementById(`quiz-exp-${qi}`).style.display='block';
-    if(sel===q.ans) score++;
+
+    if (sel === q.ans) {
+      score++;
+      if (expBox) {
+        expBox.style.display = 'block';
+        expBox.style.borderLeft = '3px solid #22c55e';
+        expBox.style.color = '#86efac';
+        expBox.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+      }
+    } else {
+      wrongQuestions.push(qi + 1);
+      if (expBox) {
+        expBox.style.display = 'block';
+        expBox.style.borderLeft = '3px solid #ef4444';
+        expBox.style.color = '#fca5a5';
+        expBox.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองทบทวนเนื้อหาและคิดใหม่อีกครั้ง)';
+      }
+    }
   });
-  state.quiz.score=score; updateQuizScore(); playSound(score>=8?'success':'buzzer');
-  const entry={
-    timestamp:new Date().toLocaleString('th-TH'),
-    student:document.getElementById('student-name').value.trim()||'นักศึกษา',
-    activity:'แบบทดสอบ BJT Transistor',
-    result:`${score}/12 (${(score/12*100).toFixed(0)}%)`
-  };
-  state.history.unshift(entry); renderHistory();
+
+  state.quiz.score = score;
+  updateQuizScore();
+  if (typeof playSound === 'function') playSound(score >= Math.ceil(quizQuestions.length * 0.7) ? 'success' : 'buzzer');
+
+  const total = quizQuestions.length;
+  const percent = Math.round((score / total) * 100);
+  let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+  if (wrongQuestions.length === 0) {
+    msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
+  } else {
+    msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการคิดด้วยตนเอง)`;
+  }
+  alert(msg);
 }
 function updateQuizScore(){ document.getElementById('quiz-score-badge').textContent=`คะแนน: ${state.quiz.score} / 12`; }
 function resetQuiz(){ state.quiz={submitted:false,score:0,answers:{}}; renderQuiz(); playSound('click'); }
@@ -3106,8 +3221,8 @@ function renderHistory(){
   });
 }
 function exportQuizCSV() {
-  const rows = [['Timestamp', 'Student', 'Activity', 'Score']];
-  state.history.forEach(r => rows.push([r.timestamp, r.student, r.activity, r.result]));
+  const rows = [['Timestamp', 'StudentID', 'Student', 'Activity', 'Score']];
+  state.history.forEach(r => rows.push([r.timestamp, r.studentId || (document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-'), r.student, r.activity, r.result]));
   const csvContent = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -3124,7 +3239,9 @@ async function saveToSheets(){
   if(!url){ alert('กรุณากรอก Google Apps Script Web App URL ก่อนครับ'); return; }
   try {
     const payload = {
+      studentId: document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-',
       student: document.getElementById('student-name').value.trim() || 'นักศึกษา',
+      studentName: document.getElementById('student-name').value.trim() || 'นักศึกษา',
       class: document.getElementById('student-class').value.trim() || '',
       activity: 'BJT Transistor Quiz',
       result: `${state.quiz.score}/12`,
@@ -3229,6 +3346,47 @@ function init(){
   mainLoop();
 }
 init();
+
+
+async function testGasConnection() {
+  const gasInput = document.getElementById('gas-url');
+  const gasUrl = gasInput ? gasInput.value.trim() : '';
+  if (!gasUrl) {
+    alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+    return;
+  }
+  if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+    alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+    return;
+  }
+  const btn = document.getElementById('btn-test-gas');
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+  }
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'testConnection',
+        activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+        timestamp: new Date().toLocaleString('th-TH')
+      })
+    });
+    alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+  } catch (err) {
+    alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+}
+
 </script>
 </body>
 </html>

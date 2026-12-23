@@ -1,11 +1,11 @@
 /**
  * Oscilloscope Simulator & Analyzer Web App
  * Google Apps Script Server Code (Code.gs)
- * Developed by Antigravity
+ * Developed for Electronics Interactive Learning
  */
 
 function doGet(e) {
-  // รองรับการนำทางแบบหลายหน้า (Routing) ด้วย query parameter: ?page=resistor หรือ ?page=oscilloscope
+  // รองรับการนำทางแบบหลายหน้า (Routing) ด้วย query parameter: ?page=resistor, ?page=oscilloscope, ?page=multimeter
   var page = (e && e.parameter && e.parameter.page) ? e.parameter.page.toLowerCase() : 'oscilloscope';
   
   if (page === 'resistor') {
@@ -14,12 +14,84 @@ function doGet(e) {
         .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
         .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
+
+  if (page === 'multimeter') {
+    return HtmlService.createHtmlOutputFromFile('multimeter')
+        .setTitle('เครื่องจำลองมัลติมิเตอร์แบบอนาล็อก')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+        .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
   
   // หน้าตั้งต้น (Default page) เป็นหน้าจอ Oscilloscope
   return HtmlService.createHtmlOutputFromFile('oscilloscope')
-      .setTitle('เครื่องจำลองและวิเคราะห์ออสซิลโลสโคป')
+      .setTitle('เครื่องจำลองและวิเคราะห์ออสซิลโลสโคป (Tektronix TDS 2024 DSO)')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/**
+ * รองรับการบันทึกข้อมูลคะแนนแบบทดสอบและการทดลองผ่าน Web App POST request
+ */
+function doPost(e) {
+  try {
+    var rawData = e.postData.contents;
+    var data = JSON.parse(rawData);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // หากเป็นการส่งคะแนนแบบทดสอบ (Quiz Assessment)
+    if (data.activity && (data.activity.indexOf('แบบทดสอบ') !== -1 || data.score !== undefined)) {
+      var quizSheet = ss.getSheetByName("Quiz Results");
+      if (!quizSheet) {
+        quizSheet = ss.insertSheet("Quiz Results");
+        quizSheet.appendRow([
+          "วัน-เวลาที่ส่ง",
+          "รหัสประจำตัว",
+          "ชื่อ-นามสกุล",
+          "ระดับชั้น/ห้อง",
+          "กิจกรรม",
+          "คะแนนที่ได้",
+          "คะแนนเต็ม",
+          "คิดเป็นร้อยละ (%)"
+        ]);
+        var qHeader = quizSheet.getRange(1, 1, 1, 8);
+        qHeader.setFontWeight("bold");
+        qHeader.setBackground("#0284c7");
+        qHeader.setFontColor("#ffffff");
+        qHeader.setHorizontalAlignment("center");
+        quizSheet.setFrozenRows(1);
+      }
+      
+      var scoreVal = Number(data.score) || 0;
+      var totalVal = Number(data.total) || 10;
+      var percent = ((scoreVal / totalVal) * 100).toFixed(1) + "%";
+      
+      quizSheet.appendRow([
+        data.timestamp || new Date().toLocaleString("th-TH"),
+        data.studentId || "-",
+        data.studentName || "นิรนาม",
+        data.studentClass || "-",
+        data.activity || "แบบทดสอบออสซิลโลสโคปเสมือนจริง",
+        scoreVal,
+        totalVal,
+        percent
+      ]);
+      
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "บันทึกผลสอบสำเร็จ"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    
+    // หากเป็นการบันทึกการวัดค่า Oscilloscope Log
+    var logResult = saveOscilloscopeToSheet(data);
+    return ContentService.createTextOutput(JSON.stringify(logResult))
+        .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 /**
@@ -83,11 +155,10 @@ function saveOscilloscopeToSheet(data) {
       data.note || ""
     ]);
     
-    // จัดรูปแบบแนวตั้งและแนวนอนของข้อมูลใหม่ในชีต
     var lastRow = sheet.getLastRow();
     var range = sheet.getRange(lastRow, 1, 1, 9);
     range.setVerticalAlignment("middle");
-    sheet.getRange(lastRow, 2, 1, 7).setHorizontalAlignment("center"); // จัดค่าสเกลต่าง ๆ กึ่งกลางคอลัมน์
+    sheet.getRange(lastRow, 2, 1, 7).setHorizontalAlignment("center");
     
     return { success: true, message: "บันทึกค่าการวัดลง Google Sheet สำเร็จ!" };
   } catch (e) {
@@ -106,14 +177,12 @@ function getOscilloscopeHistory() {
       return []; // ไม่มีข้อมูล
     }
     
-    // ดึงเฉพาะ 20 รายการล่าสุด
     var startRow = Math.max(2, lastRow - 19);
     var numRows = lastRow - startRow + 1;
     var range = sheet.getRange(startRow, 1, numRows, 9);
     var values = range.getValues();
     
     var history = [];
-    // วนลูปย้อนกลับเพื่อให้ล่าสุดขึ้นก่อน
     for (var i = values.length - 1; i >= 0; i--) {
       var row = values[i];
       var formattedDate = "";

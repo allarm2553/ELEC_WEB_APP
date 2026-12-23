@@ -1361,9 +1361,14 @@ input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
     <div class="glass-card">
       <div class="card-title"><div class="card-title-text"><i class="fa-solid fa-cloud-arrow-up"></i> บันทึกผลคะแนนสู่ Google Sheets</div></div>
 
-      <div class="control-group">
-        <label style="font-size:0.83rem;color:var(--text-secondary);display:block;margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
-        <input type="text" id="student-name" placeholder="ระบุชื่อ-นามสกุล..." style="width:100%;padding:0.5rem 0.75rem;background:rgba(5,11,20,0.6);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-thai);outline:none;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.85rem;">
+        <div>
+          <label style="font-size:0.83rem; color:var(--text-secondary); display:block; margin-bottom:0.35rem;">รหัสประจำตัวนักเรียน:</label>
+          <input type="text" id="input-student-id" placeholder="เช่น 66301040001" style="width:100%;padding:0.5rem 0.75rem;background:rgba(5,11,20,0.6);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-thai);outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.83rem; color:var(--text-secondary); display:block; margin-bottom:0.35rem;">ชื่อ-นามสกุล ผู้เรียน:</label>
+          <input type="text" id="student-name" placeholder="ระบุชื่อ-นามสกุล..." style="width:100%;padding:0.5rem 0.75rem;background:rgba(5,11,20,0.6);border:1px solid var(--border-glass);border-radius:var(--radius-sm);color:var(--text-primary);font-family:var(--font-thai);outline:none;">
       </div>
 
       <div class="control-group">
@@ -3678,34 +3683,58 @@ function selectAnswer(qi, oi) {
 }
 
 function submitQuiz() {
-  if (state.quiz.submitted) return;
   state.quiz.submitted = true;
   let score = 0;
+  const wrongQuestions = [];
+
   quizQuestions.forEach((q, qi) => {
     const sel = state.quiz.answers[qi];
+    const expBox = document.getElementById(`quiz-exp-${qi}`);
     q.opts.forEach((_, i) => {
       const el = document.getElementById(`quiz-opt-${qi}-${i}`);
-      el.classList.remove('correct', 'wrong');
-      el.style.borderColor = '';
-      el.style.background = '';
-      if (i === q.ans) el.classList.add('correct');
-      else if (i === sel && i !== q.ans) el.classList.add('wrong');
+      if (el) {
+        el.classList.remove('correct', 'wrong');
+        el.style.borderColor = '';
+        el.style.background = '';
+        if (i === sel) {
+          if (sel === q.ans) el.classList.add('correct');
+          else el.classList.add('wrong');
+        }
+      }
     });
-    document.getElementById(`quiz-exp-${qi}`).style.display = 'block';
-    if (sel === q.ans) score++;
+
+    if (sel === q.ans) {
+      score++;
+      if (expBox) {
+        expBox.style.display = 'block';
+        expBox.style.borderLeft = '3px solid #22c55e';
+        expBox.style.color = '#86efac';
+        expBox.innerHTML = '<i class="fa-solid fa-check"></i> <strong>ข้อนี้ตอบถูกต้อง!</strong>';
+      }
+    } else {
+      wrongQuestions.push(qi + 1);
+      if (expBox) {
+        expBox.style.display = 'block';
+        expBox.style.borderLeft = '3px solid #ef4444';
+        expBox.style.color = '#fca5a5';
+        expBox.innerHTML = '<i class="fa-solid fa-xmark"></i> <strong>ข้อนี้ตอบผิด</strong> (ลองทบทวนเนื้อหาและคิดใหม่อีกครั้ง)';
+      }
+    }
   });
+
   state.quiz.score = score;
   updateQuizScore();
-  playSound(score >= 8 ? 'success' : 'buzzer');
+  if (typeof playSound === 'function') playSound(score >= Math.ceil(quizQuestions.length * 0.7) ? 'success' : 'buzzer');
 
-  const entry = {
-    timestamp: new Date().toLocaleString('th-TH'),
-    student: document.getElementById('student-name').value.trim() || 'นักศึกษา',
-    activity: 'FET & MOSFET Fundamentals Quiz',
-    result: `${score}/12 (${(score/12*100).toFixed(0)}%)`
-  };
-  state.history.unshift(entry);
-  renderHistory();
+  const total = quizQuestions.length;
+  const percent = Math.round((score / total) * 100);
+  let msg = `📊 ผลการตรวจสอบคะแนน:\nคะแนนที่ได้: ${score} / ${total} คะแนน (${percent}%)\n\n`;
+  if (wrongQuestions.length === 0) {
+    msg += '🎉 ยอดเยี่ยมมาก! คุณตอบถูกครบทุกข้อ';
+  } else {
+    msg += `❌ ข้อที่ตอบผิด ได้แก่: ข้อ ${wrongQuestions.join(', ')}\n\n(ระบบไม่แสดงเฉลยข้อที่ถูกต้อง เพื่อฝึกฝนทักษะการคิดด้วยตนเอง)`;
+  }
+  alert(msg);
 }
 
 function updateQuizScore() {
@@ -3731,8 +3760,8 @@ function renderHistory() {
 }
 
 function exportQuizCSV() {
-  const rows = [['Timestamp', 'Student', 'Activity', 'Score']];
-  state.history.forEach(r => rows.push([r.timestamp, r.student, r.activity, r.result]));
+  const rows = [['Timestamp', 'StudentID', 'Student', 'Activity', 'Score']];
+  state.history.forEach(r => rows.push([r.timestamp, r.studentId || (document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-'), r.student, r.activity, r.result]));
   const csvContent = rows.map(r => r.join(',')).join(String.fromCharCode(10));
   const blob = new Blob([String.fromCharCode(0xFEFF) + csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -3750,7 +3779,9 @@ async function saveToSheets() {
   if (!url) { alert('กรุณากรอก Google Apps Script Web App URL ก่อนครับ'); return; }
   try {
     const payload = {
+      studentId: document.getElementById('input-student-id') ? document.getElementById('input-student-id').value.trim() || '-' : '-',
       student: document.getElementById('student-name').value.trim() || 'นักศึกษา',
+      studentName: document.getElementById('student-name').value.trim() || 'นักศึกษา',
       class: document.getElementById('student-class').value.trim() || '',
       activity: 'FET & MOSFET Fundamentals Lab Quiz',
       result: `${state.quiz.score}/12`,
@@ -3859,6 +3890,47 @@ function init() {
 }
 
 init();
+
+
+async function testGasConnection() {
+  const gasInput = document.getElementById('gas-url');
+  const gasUrl = gasInput ? gasInput.value.trim() : '';
+  if (!gasUrl) {
+    alert('กรุณากรอก Google Apps Script Web App URL ก่อนทดสอบการเชื่อมต่อครับ');
+    return;
+  }
+  if (!gasUrl.startsWith('https://script.google.com/macros/s/')) {
+    alert('รูปแบบ URL ไม่ถูกต้อง ต้องขึ้นต้นด้วย https://script.google.com/macros/s/...');
+    return;
+  }
+  const btn = document.getElementById('btn-test-gas');
+  const origText = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+  }
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'testConnection',
+        activity: 'ทดสอบการเชื่อมต่อระบบ (Connection Test)',
+        timestamp: new Date().toLocaleString('th-TH')
+      })
+    });
+    alert('✅ เชื่อมต่อ Google Apps Script Web App สำเร็จ!\nระบบพร้อมรับการบันทึกคะแนนและข้อมูลการทดลองเรียบร้อยแล้ว');
+  } catch (err) {
+    alert('⚠️ ไม่สามารถเชื่อมต่อกับ Web App ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Who has access: Anyone)');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+    }
+  }
+}
+
 </script>
 </body>
 </html>
